@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Free Creator Tools That Run in Your Browser | SmartCreator Tools</title>
+  <meta name="description" content="Free, browser-based tools for creators: AI background remover, teleprompter, QR code generator, video splitter and audio tools. No uploads, no account — everything runs locally, private by design." />
+
+  <!-- SHARED DESIGN. The homepage sits at the root, so "./shared.css". -->
+  <link rel="stylesheet" href="./shared.css" />
+
+  <meta name="keywords" content="creator tools, browser based tools, background remover, teleprompter, qr code generator, video splitter, audio tools, free online tools, privacy" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="author" content="SmartCreator Tools" />
+  <link rel="canonical" href="https://smartcreator.tools/" />
+
+  <!-- Icons, theme, manifest -->
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#0a0a0b" />
+  <meta name="color-scheme" content="dark" />
+
+  <!-- Faster web-font load (fonts are imported in shared.css) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <!-- Open Graph -->
+  <meta property="og:site_name" content="SmartCreator Tools" />
+  <meta property="og:title" content="Free Creator Tools That Run in Your Browser" />
+  <meta property="og:description" content="AI background remover, teleprompter, QR generator, video splitter and audio tools. No uploads, no account — private by design." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://smartcreator.tools/" />
+  <meta property="og:image" content="https://smartcreator.tools/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:locale" content="en_US" />
+
+  <!-- Twitter -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Free Creator Tools That Run in Your Browser" />
+  <meta name="twitter:description" content="AI background remover, teleprompter, QR generator, video splitter and audio tools. No uploads, no account — private by design." />
+  <meta name="twitter:image" content="https://smartcreator.tools/og-image.png" />
+
+  <!-- Structured data: WebSite + tool catalogue + FAQ -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://smartcreator.tools/#website",
+        "url": "https://smartcreator.tools/",
+        "name": "SmartCreator Tools",
+        "description": "Free, privacy-first, browser-based tools for content creators.",
+        "inLanguage": "en"
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://smartcreator.tools/#org",
+        "name": "SmartCreator Tools",
+        "url": "https://smartcreator.tools/",
+        "logo": "https://smartcreator.tools/icon-512.png"
+      },
+      {
+        "@type": "ItemList",
+        "name": "Creator tools",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "Smart Background Remover", "url": "https://smartcreator.tools/background-remover/" },
+          { "@type": "ListItem", "position": 2, "name": "CueSheet Teleprompter", "url": "https://smartcreator.tools/teleprompter/" },
+          { "@type": "ListItem", "position": 3, "name": "QR Studio QR Code Generator", "url": "https://smartcreator.tools/qr-generator/" },
+          { "@type": "ListItem", "position": 4, "name": "CapSplit Video Splitter", "url": "https://smartcreator.tools/video-splitter/" },
+          { "@type": "ListItem", "position": 5, "name": "Audio Shorts", "url": "https://smartcreator.tools/audio-to-video/" },
+          { "@type": "ListItem", "position": 6, "name": "SoundByte Audio Normalizer", "url": "https://smartcreator.tools/audio-normalizer/" },
+          { "@type": "ListItem", "position": 7, "name": "InstaSharp Photo Optimizer", "url": "https://smartcreator.tools/photo-optimizer/" },
+          { "@type": "ListItem", "position": 8, "name": "StickerCraft", "url": "https://smartcreator.tools/sticker-generator/" }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          { "@type": "Question", "name": "Are my files uploaded to a server?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No. Every tool processes your files entirely inside your browser using JavaScript and WebAssembly. Your images, audio and video never leave your device and are never sent to us or any third party." } },
+          { "@type": "Question", "name": "Do I need an account?",
+            "acceptedAnswer": { "@type": "Answer", "text": "No account, no sign-up and no email is required. Open a tool and start working immediately." } },
+          { "@type": "Question", "name": "Are the tools free?",
+            "acceptedAnswer": { "@type": "Answer", "text": "Yes, all tools are free to use. If you find them useful you can optionally support the project with a coffee, but it is never required." } },
+          { "@type": "Question", "name": "Do the tools work offline?",
+            "acceptedAnswer": { "@type": "Answer", "text": "After the page has loaded, most tools keep working without a connection because the processing runs locally in your browser." } },
+          { "@type": "Question", "name": "Is there a cookie banner?",
+            "acceptedAnswer": { "@type": "Answer", "text": "There is no cookie banner because the site sets no cookies, uses no analytics and no third-party trackers. Nothing requiring consent is stored on your device." } },
+          { "@type": "Question", "name": "Which tools are included?",
+            "acceptedAnswer": { "@type": "Answer", "text": "An AI background remover, a teleprompter, a branded QR code generator, a video splitter, an audio-to-video maker, a loudness normalizer, a photo optimizer with EXIF stripping, and a sticker outline maker." } }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    /* ---- audit additions: hero CTA, why/benefits/workflow/trust/faq ---- */
+    .hero-cta{ display:flex; gap:12px; flex-wrap:wrap; margin-top:26px; }
+    .ilink{ color:var(--flame-soft); text-decoration:none; border-bottom:1px solid var(--line); }
+    .ilink:hover{ border-bottom-color:var(--flame); }
+
+    .why-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:var(--gap); }
+    .why-card{ padding:var(--pad); }
+    .why-card__ic{ font-size:1.6rem; display:block; margin-bottom:10px; }
+    .why-card .h3{ margin:0 0 8px; }
+
+    .bene-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:var(--gap); }
+    .bene{ border:1px solid var(--line); border-radius:var(--r); padding:18px 20px; display:flex; flex-direction:column; gap:8px; background:var(--panel); }
+    .bene__k{ font-family:var(--font-mono); font-weight:700; font-size:1.3rem; color:var(--flame); }
+
+    .flow{ list-style:none; margin:0; padding:0; display:grid; gap:12px; counter-reset:flow; }
+    .flow__step{ display:flex; align-items:flex-start; gap:16px; padding:18px 20px; }
+    .flow__step b{ color:var(--ink); }
+    .flow__step .muted, .flow__step div{ color:var(--ink-dim); line-height:1.6; }
+    .flow__n{ flex:0 0 auto; width:32px; height:32px; border-radius:50%; display:grid; place-items:center;
+      font-family:var(--font-mono); font-weight:700; color:var(--flame); border:1px solid var(--flame); background:var(--flame-wash); }
+
+    .trust{ padding:var(--pad); }
+    .trust__grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:var(--gap); margin-top:22px; }
+    .trust__grid > div{ display:flex; flex-direction:column; gap:6px; }
+    .trust__t{ font-family:var(--font-mono); font-size:.82rem; letter-spacing:.04em; color:var(--ink); font-weight:700; }
+
+    .faq{ display:grid; gap:10px; }
+    .faq__item{ padding:0; overflow:hidden; }
+    .faq__item summary{ cursor:pointer; list-style:none; padding:16px 20px; font-family:var(--font-display);
+      font-weight:600; color:var(--ink); display:flex; justify-content:space-between; align-items:center; gap:12px; }
+    .faq__item summary::-webkit-details-marker{ display:none; }
+    .faq__item summary::after{ content:'+'; color:var(--flame); font-family:var(--font-mono); font-size:1.2rem; transition:.2s var(--ease); }
+    .faq__item[open] summary::after{ transform:rotate(45deg); }
+    .faq__item p{ margin:0; padding:0 20px 18px; }
+
+    /* ============================================================
+       HOMEPAGE-SPECIFIC: CATEGORY HEADER  (.cat)
+       Label of a "rack section": emoji marker + section name +
+       a hairline engraved rule running to the right edge of the panel,
+       with the count at the end. Built from shared.css tokens,
+       to match the metal front-panel aesthetic 1:1.
+       ============================================================ */
+    .cat{
+      display:flex; align-items:center; gap:16px;
+      margin:8px 0 4px;
+    }
+    .cat__name{
+      font-family:var(--font-mono);
+      font-size:.82rem; font-weight:700;
+      letter-spacing:.16em; text-transform:uppercase;
+      color:var(--ink);
+      display:inline-flex; align-items:center; gap:.6em;
+      white-space:nowrap;
+    }
+    /* the category "icon" is a small orange-bordered marker, like the panel-LED frames */
+    .cat__name .tag{
+      font-family:var(--font-mono); font-size:.66rem; letter-spacing:.1em;
+      color:var(--flame);
+      border:1px solid var(--line); border-radius:var(--r-sm);
+      padding:.25em .55em; background:var(--flame-wash);
+    }
+    /* engraved divider rule after the label, to the end of the line */
+    .cat__rule{
+      flex:1 1 auto; height:1px;
+      background:linear-gradient(90deg, var(--line), transparent);
+    }
+    .cat__count{
+      font-family:var(--font-mono); font-size:.7rem; letter-spacing:.1em;
+      color:var(--ink-faint); white-space:nowrap;
+    }
+    /* vertical rhythm of the cards within a category */
+    .cat-group{ display:grid; gap:var(--gap); margin-top:2px; }
+    /* more breathing room between sections */
+    .cat-block + .cat-block{ margin-top:calc(var(--gap) * 1.6); }
+
+    /* BuyMeACoffee footer button — sits on .btn with a custom yellow accent */
+    .btn-bmc{
+      border-color:#FFDD00;
+      background:rgba(255, 221, 0, 0.05);
+      color:#FFDD00;
+    }
+    .btn-bmc:hover{
+      border-color:#FFDD00;
+      background:rgba(255, 221, 0, 0.12);
+      box-shadow:0 0 22px rgba(255, 221, 0, 0.25);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============ RACK-RAIL HEADER ============ -->
+  <header class="rail">
+    <span class="rail__brand">
+      <span class="mk" aria-hidden="true"></span>
+      SmartCreator<b>·</b>Tools
+    </span>
+    <span class="rail__status">
+      <span class="dot"><span class="led is-on" aria-hidden="true"></span> LOCAL</span>
+      <span>v1.1</span>
+    </span>
+  </header>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <main id="main">
+
+    <!-- ============ HERO ============ -->
+    <!-- The "thesis": the soul of the product = everything runs locally, nothing is uploaded. -->
+    <section class="section wrap">
+      <p class="label" style="margin-bottom:22px;">
+        <span class="idx">▣</span> PRIVATE CREATOR TOOLKIT &nbsp;/&nbsp; NO ACCOUNT, NO UPLOADS
+      </p>
+
+      <h1 class="display">
+        The creator toolkit that<br />
+        <span style="color:var(--flame)">never</span> uploads your files.
+      </h1>
+
+      <div style="display:flex; align-items:center; gap:16px; margin-top:26px; flex-wrap:wrap;">
+        <span class="eq" aria-hidden="true">
+          <span></span><span></span><span></span><span></span><span></span><span></span>
+        </span>
+        <p class="lead" style="margin:0; max-width:60ch;">
+          Eight fast tools that solve the everyday jobs of YouTubers, podcasters and social
+          media managers — removing backgrounds, splitting clips, normalizing audio, making QR
+          codes and more. Everything runs <strong style="color:var(--ink)">in your browser</strong>,
+          so your work stays on your machine.
+        </p>
+      </div>
+
+      <div class="hero-cta">
+        <a class="btn btn-flame" href="#tools">Browse the tools →</a>
+        <a class="btn" href="#why">Why browser-based?</a>
+      </div>
+      <p class="assure" aria-label="Key guarantees">
+        <span><b>✓</b> No uploads</span>
+        <span><b>✓</b> No account required</span>
+        <span><b>✓</b> Runs locally</span>
+        <span><b>✓</b> Private by design</span>
+        <span><b>✓</b> Free</span>
+      </p>
+    </section>
+
+    <!-- ============ TOOLS ============ -->
+    <section class="section wrap" id="tools" style="padding-bottom:0;">
+      <h2 class="h2" style="margin-bottom:6px;">The tools</h2>
+      <p class="muted" style="max-width:60ch; margin-bottom:4px;">Pick a job. Each tool opens instantly and runs entirely in your browser — no upload, no wait.</p>
+    </section>
+    <!-- MODULES — SORTED INTO 3 CATEGORIES -->
+    <!-- The catalogued index now runs within each category (V·, I·, B·): the
+         machine-style labelling of a "product line" rack sections. -->
+    <section class="section wrap" style="padding-top:0;">
+
+      <!-- ─────────── 📹 VIDEO TOOLS ─────────── -->
+      <div class="cat-block">
+        <div class="cat">
+          <span class="cat__name"><span class="tag">📹 VIDEO</span> VIDEO TOOLS</span>
+          <span class="cat__rule" aria-hidden="true"></span>
+          <span class="cat__count">02 MODUL</span>
+        </div>
+
+        <div class="cat-group">
+
+          <!-- VIDEO 01 — Audio Shorts (audio to .mp4 video) -->
+          <a class="panel module" href="./audio-to-video/">
+            <div class="module__head">
+              <span class="label"><span class="idx">[V·01]</span> · AUDIO → VIDEO</span>
+              <span class="led" aria-hidden="true"></span>
+            </div>
+            <h2 class="h2">Audio Shorts</h2>
+            <p class="muted" style="margin-top:8px; max-width:52ch;">
+              One audio file + one image → a finished <span class="mono">.mp4</span> that TikTok and
+              Shorts accept. For podcast clips, audio quotes, music snippets.
+            </p>
+            <div class="module__solve">
+              SOLVES → "the platform only accepts video, but all I have is audio"
+            </div>
+            <div class="module__head" style="margin:18px 0 0;">
+              <span class="faint mono" style="font-size:.72rem;">FFmpeg · WebAssembly · single-thread</span>
+              <span class="module__go">Open tool →</span>
+            </div>
+          </a>
+
+          <!-- VIDEO 02 — CapSplit (lightning-fast cut with stream copy) -->
+          <a class="panel module" href="./video-splitter/">
+            <div class="module__head">
+              <span class="label"><span class="idx">[V·02]</span> · VIDEO TRIM</span>
+              <span class="led" aria-hidden="true"></span>
+            </div>
+            <h2 class="h2">CapSplit</h2>
+            <p class="muted" style="margin-top:8px; max-width:52ch;">
+              Cuts a clip out of a large video in seconds — without re-encoding
+              (stream copy), so even a 1 GB file can be cut instantly in the browser.
+            </p>
+            <div class="module__solve">
+              SOLVES → "I need to cut a 30 s clip from an hour-long video, but re-encoding takes forever"
+            </div>
+            <div class="module__head" style="margin:18px 0 0;">
+              <span class="faint mono" style="font-size:.72rem;">ffmpeg.wasm · stream copy</span>
+              <span class="module__go">Open tool →</span>
+            </div>
+          </a>
+
+        </div>
+      </div>
+
+      <!-- ─────────── 📸 IMAGE TOOLS ─────────── -->
+      <div class="cat-block">
+        <div class="cat">
+          <span class="cat__name"><span class="tag">📸 IMAGE</span> IMAGE TOOLS</span>
+          <span class="cat__rule" aria-hidden="true"></span>
+          <span class="cat__count">03 MODUL</span>
+        </div>
+
+        <div class="cat-group">
+
+          <!-- IMAGE 01 — InstaSharp (resize + EXIF strip) -->
+          <a class="panel module" href="./photo-optimizer/">
+            <div class="module__head">
+              <span class="label"><span class="idx">[I·01]</span> · SIZE · EXIF</span>
+              <span class="led" aria-hidden="true"></span>
+            </div>
+            <h2 class="h2">InstaSharp</h2>
+            <p class="muted" style="margin-top:8px; max-width:52ch;">
+              Crops/resizes to platform dimensions and removes hidden EXIF data
+              (GPS, camera, timestamp). Protects your privacy and avoids the algorithm
+              degrading quality.
+            </p>
+            <div class="module__solve">
+              SOLVES → "the uploaded photo turns blurry, and my home address is accidentally baked into the file"
+            </div>
+            <div class="module__head" style="margin:18px 0 0;">
+              <span class="faint mono" style="font-size:.72rem;">Canvas API · EXIF strip</span>
+              <span class="module__go">Open tool →</span>
+            </div>
+          </a>
+
+          <!-- IMAGE 02 — StickerCraft (neon sticker outline) -->
+          <a class="panel module" href="./sticker-generator/">
+            <div class="module__head">
+              <span class="label"><span class="idx">[I·02]</span> · STICKER BORDER</span>
+              <span class="led" aria-hidden="true"></span>
+            </div>
+            <h2 class="h2">StickerCraft</h2>
+            <p class="muted" style="margin-top:8px; max-width:52ch;">
+              A thick neon/white outline around cut-out (transparent) PNGs, for YouTube thumbnails —
+              a free, browser-based alternative to the paid Canva effect.
+            </p>
+            <div class="module__solve">
+              SOLVES → "I want that cool sticker outline on my thumbnail, but it needs a paid tool"
+            </div>
+            <div class="module__head" style="margin:18px 0 0;">
+              <span class="faint mono" style="font-size:.72rem;">Canvas API · dilation</span>
+              <span class="module__go">Open tool →</span>
+            </div>
+          </a>
+
+          <!-- IMAGE 03 — Smart Background Remover (MediaPipe AI background removal) -->
+          <a class="panel module" href="./background-remover/">
+            <div class="module__head">
+              <span class="label"><span class="idx">[I·03]</span> · AI · BACKGROUND</span>
+              <span class="led" aria-hidden="true"></span>
+            </div>
+            <h2 class="h2">Smart Background Remover</h2>
+            <p class="muted" style="margin-top:8px; max-width:52ch;">
+              Google MediaPipe AI recognises the person in your browser and makes the
+              background transparent on any photo — one toggle also burns in the StickerCraft neon outline.
+            </p>
+            <div class="module__solve">
+              SOLVES → "I need to cut myself out of a photo for a thumbnail, but it needs a paid app or an upload"
+            </div>
+            <div class="module__head" style="margin:18px 0 0;">
+              <span class="faint mono" style="font-size:.72rem;">MediaPipe AI · Canvas mask</span>
+              <span class="module__go">Open tool →</span>
+            </div>
+          </a>
+
+        </div>
+      </div>
+
+      <!-- ─────────── 🔗 BRAND & MARKETING TOOLS ─────────── -->
+      <div class="cat-block">
+        <div class="cat">
+          <span class="cat__name"><span class="tag">🔗 BRAND</span> BRAND &amp; MARKETING</span>
+          <span class="cat__rule" aria-hidden="true"></span>
+          <span class="cat__count">03 MODUL</span>
+        </div>
+
+        <div class="cat-group">
+
+          <!-- BRAND 01 — QR Studio (branded QR code) -->
+          <a class="panel module" href="./qr-generator/">
+            <div class="module__head">
+              <span class="label"><span class="idx">[B·01]</span> · QR CODE</span>
+              <span class="led" aria-hidden="true"></span>
+            </div>
+            <h2 class="h2">QR Studio</h2>
+            <p class="muted" style="margin-top:8px; max-width:52ch;">
+              A branded QR code for offline marketing: rounded corners, tasteful
+              gradients, and your logo in the centre. Download as a razor-sharp PNG.
+            </p>
+            <div class="module__solve">
+              SOLVES → "I need a QR for a flyer/sticker, but generator ones are ugly black squares"
+            </div>
+            <div class="module__head" style="margin:18px 0 0;">
+              <span class="faint mono" style="font-size:.72rem;">Canvas API · qrcode-generator</span>
+              <span class="module__go">Open tool →</span>
+            </div>
+          </a>
+
+          <!-- BRAND 02 — CueSheet (teleprompter + pacing) -->
+          <a class="panel module" href="./teleprompter/">
+            <div class="module__head">
+              <span class="label"><span class="idx">[B·02]</span> · TELEPROMPTER</span>
+              <span class="led" aria-hidden="true"></span>
+            </div>
+            <h2 class="h2">CueSheet</h2>
+            <p class="muted" style="margin-top:8px; max-width:52ch;">
+              Sets your speaking pace and gives you a teleprompter. Shows in real time whether the
+              text fits the 60-second Shorts/TikTok limit, then scrolls it with one button.
+            </p>
+            <div class="module__solve">
+              SOLVES → "I talk too fast and never know whether the video fits the limit"
+            </div>
+            <div class="module__head" style="margin:18px 0 0;">
+              <span class="faint mono" style="font-size:.72rem;">Pure JS · WPM timing</span>
+              <span class="module__go">Open tool →</span>
+            </div>
+          </a>
+
+          <!-- BRAND 03 — SoundByte (loudness normalization to platform standards) -->
+          <a class="panel module" href="./audio-normalizer/">
+            <div class="module__head">
+              <span class="label"><span class="idx">[B·03]</span> · LOUDNESS</span>
+              <span class="led" aria-hidden="true"></span>
+            </div>
+            <h2 class="h2">SoundByte</h2>
+            <p class="muted" style="margin-top:8px; max-width:52ch;">
+              Consistent loudness to platform standards (LUFS/RMS), without ffmpeg, using the browser
+              Web Audio engine — lightning-fast normalization and gentle compression.
+            </p>
+            <div class="module__solve">
+              SOLVES → "one of my videos is too quiet, another hurts your ears — no consistent loudness"
+            </div>
+            <div class="module__head" style="margin:18px 0 0;">
+              <span class="faint mono" style="font-size:.72rem;">Web Audio API · compressor</span>
+              <span class="module__go">Open tool →</span>
+            </div>
+          </a>
+
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ============ WHY BROWSER-BASED / PRIVACY-FIRST ============ -->
+    <section class="section wrap" id="why">
+      <h2 class="h2">Why browser-based tools?</h2>
+      <p class="muted" style="max-width:64ch; margin-bottom:22px;">
+        Most "free" online tools quietly upload your files to a server you don't control. These don't.
+        Doing the work in your browser is faster, more private, and genuinely free to run.
+      </p>
+      <div class="why-grid">
+        <div class="panel why-card">
+          <span class="why-card__ic" aria-hidden="true">🔒</span>
+          <h3 class="h3">Private by design</h3>
+          <p class="muted">Your photos, audio and video are processed on your own device and never sent anywhere. Privacy isn't a setting here — it's how the tools physically work.</p>
+        </div>
+        <div class="panel why-card">
+          <span class="why-card__ic" aria-hidden="true">⚡</span>
+          <h3 class="h3">No upload, no wait</h3>
+          <p class="muted">Skip the upload/download round-trip. A one-hour video or a huge camera photo starts processing the moment you drop it in.</p>
+        </div>
+        <div class="panel why-card">
+          <span class="why-card__ic" aria-hidden="true">🪪</span>
+          <h3 class="h3">No account, ever</h3>
+          <p class="muted">No sign-up, no email, no paywall after three exports. Open a tool and use it — today and next year.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ BENEFITS ============ -->
+    <section class="section wrap" id="benefits" style="padding-top:0;">
+      <h2 class="h2">What you get</h2>
+      <div class="bene-grid">
+        <div class="bene"><span class="bene__k">$0</span><span class="muted">Free to use — support is optional, never required.</span></div>
+        <div class="bene"><span class="bene__k">0&nbsp;uploads</span><span class="muted">Files stay on your device, start to finish.</span></div>
+        <div class="bene"><span class="bene__k">8 tools</span><span class="muted">Covering video, image and brand &amp; marketing jobs.</span></div>
+        <div class="bene"><span class="bene__k">No ads</span><span class="muted">No trackers, no cookie banners, no clutter.</span></div>
+      </div>
+    </section>
+
+    <!-- ============ CREATOR WORKFLOW ============ -->
+    <section class="section wrap" id="workflow" style="padding-top:0;">
+      <h2 class="h2">A creator's workflow, end to end</h2>
+      <p class="muted" style="max-width:64ch; margin-bottom:22px;">From raw clip to publish-ready post — without leaving your browser or signing up for five different apps.</p>
+      <ol class="flow">
+        <li class="panel flow__step"><span class="flow__n">1</span><div><b>Cut the highlight.</b> Trim a clip out of a long recording in seconds with <a class="ilink" href="./video-splitter/">CapSplit</a> — no re-encoding.</div></li>
+        <li class="panel flow__step"><span class="flow__n">2</span><div><b>Fix the sound.</b> Even out loudness to platform standards with <a class="ilink" href="./audio-normalizer/">SoundByte</a> so nobody reaches for the volume.</div></li>
+        <li class="panel flow__step"><span class="flow__n">3</span><div><b>Make the thumbnail pop.</b> Cut yourself out with the <a class="ilink" href="./background-remover/">Background Remover</a> and add a neon outline in <a class="ilink" href="./sticker-generator/">StickerCraft</a>.</div></li>
+        <li class="panel flow__step"><span class="flow__n">4</span><div><b>Size it right &amp; stay private.</b> Crop to platform dimensions and strip hidden EXIF/GPS data with <a class="ilink" href="./photo-optimizer/">InstaSharp</a>.</div></li>
+        <li class="panel flow__step"><span class="flow__n">5</span><div><b>Stay on script &amp; on time.</b> Read smoothly and hit the 60s limit with <a class="ilink" href="./teleprompter/">CueSheet</a>, then drive traffic with a branded <a class="ilink" href="./qr-generator/">QR code</a>.</div></li>
+      </ol>
+    </section>
+
+    <!-- ============ TRUST ============ -->
+    <section class="section wrap" id="trust" style="padding-top:0;">
+      <div class="panel trust">
+        <h2 class="h2" style="margin-bottom:6px;">Built so you don't have to trust us</h2>
+        <p class="muted" style="max-width:66ch;">
+          The strongest privacy promise is the one you don't have to take on faith. Because processing
+          happens locally, there's no server that could leak, sell or lose your files — there's nothing to leak.
+        </p>
+        <div class="trust__grid">
+          <div><span class="trust__t">Open in your browser</span><span class="muted">It's just HTML, CSS and JavaScript. Open dev-tools and watch the network tab — your files don't go out.</span></div>
+          <div><span class="trust__t">No tracking</span><span class="muted">No analytics, no advertising pixels, no third-party scripts watching you.</span></div>
+          <div><span class="trust__t">No lock-in</span><span class="muted">Nothing to cancel. Download your result and move on.</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ FAQ (matches FAQPage schema) ============ -->
+    <section class="section wrap" id="faq" style="padding-top:0;">
+      <h2 class="h2">Frequently asked questions</h2>
+      <div class="faq">
+        <details class="panel faq__item"><summary>Are my files uploaded to a server?</summary><p class="muted">No. Every tool processes your files entirely inside your browser using JavaScript and WebAssembly. Your images, audio and video never leave your device and are never sent to us or any third party.</p></details>
+        <details class="panel faq__item"><summary>Do I need an account?</summary><p class="muted">No account, no sign-up and no email is required. Open a tool and start working immediately.</p></details>
+        <details class="panel faq__item"><summary>Are the tools really free?</summary><p class="muted">Yes. All tools are free to use. If you find them useful you can optionally <a class="ilink" href="https://buymeacoffee.com/smartcreatorteam" target="_blank" rel="noopener">buy us a coffee</a>, but it's never required.</p></details>
+        <details class="panel faq__item"><summary>Do they work offline?</summary><p class="muted">After the page loads, most tools keep working without a connection because the processing runs locally. (The video and audio-to-video tools download a one-time engine on first use.)</p></details>
+        <details class="panel faq__item"><summary>Why is there no cookie banner?</summary><p class="muted">Because the site sets no cookies, uses no analytics and loads no third-party trackers. There's nothing stored on your device that would require consent. See our <a class="ilink" href="./privacy.html">Privacy Policy</a>.</p></details>
+        <details class="panel faq__item"><summary>Which tools are included?</summary><p class="muted">An AI background remover, a teleprompter, a branded QR code generator, a video splitter, an audio-to-video maker, a loudness normalizer, a photo optimizer with EXIF stripping, and a sticker outline maker.</p></details>
+      </div>
+    </section>
+
+    <!-- ============ SPEC STRIP (constraints = benefits) ============ -->
+    <section class="section wrap" style="padding-top:0;">
+      <div class="panel" style="padding-block:22px;">
+        <div class="spec">
+          <span><span class="on">0</span> SERVERS</span>
+          <span><span class="on">0</span> UPLOADS</span>
+          <span><span class="on">0</span> COST</span>
+          <span><span class="on">∞</span> OFFLINE</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ============ FOOTER (+ BuyMeACoffee button) ============ -->
+  <footer class="foot">
+    <div class="wrap" style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+      <span>SmartCreator Tools — all processing on your own device, locally.</span>
+
+      <!-- The coffee button sits on the .btn class (front-panel button) but gets a custom
+           yellow BMC accent. Opens in a new tab, rel="noopener" for safety. -->
+      <a class="btn btn-bmc" href="https://buymeacoffee.com/smartcreatorteam"
+         target="_blank" rel="noopener" aria-label="Support the project with a coffee on BuyMeACoffee">
+        ☕ Buy me a coffee
+      </a>
+
+      <nav class="foot__nav" aria-label="Legal links">
+        <a class="foot__link" href="privacy.html">Privacy</a><span class="foot__sep">·</span>
+        <a class="foot__link" href="terms.html">Terms</a>
+      </nav>
+      <span class="faint">© 2026 · smartcreator.tools</span>
+    </div>
+  </footer>
+
+</body>
+</html>

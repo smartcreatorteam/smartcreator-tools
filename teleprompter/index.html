@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Free Online Teleprompter & Speech Pacing | SmartCreator Tools</title>
+  <meta name="description" content="Free browser teleprompter for creators. Set your words-per-minute, see if your script fits the 60-second Shorts/TikTok limit, then scroll full-screen. No account, runs locally." />
+
+  <!-- SHARED DESIGN. This is a subpage, so ../ is required! -->
+  <link rel="stylesheet" href="../shared.css" />
+
+  <meta name="keywords" content="teleprompter, online teleprompter, free teleprompter, speech pacing, words per minute, shorts script" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://smartcreator.tools/teleprompter/" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#0a0a0b" />
+  <meta name="color-scheme" content="dark" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <meta property="og:site_name" content="SmartCreator Tools" />
+  <meta property="og:title" content="CueSheet Teleprompter" />
+  <meta property="og:description" content="Free browser teleprompter for creators. Set your words-per-minute, see if your script fits the 60-second Shorts/TikTok limit, then scroll full-screen. No account, runs locally." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://smartcreator.tools/teleprompter/" />
+  <meta property="og:image" content="https://smartcreator.tools/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CueSheet Teleprompter" />
+  <meta name="twitter:description" content="Free browser teleprompter for creators. Set your words-per-minute, see if your script fits the 60-second Shorts/TikTok limit, then scroll full-screen. No account, runs locally." />
+  <meta name="twitter:image" content="https://smartcreator.tools/og-image.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "CueSheet Teleprompter",
+        "url": "https://smartcreator.tools/teleprompter/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any (modern web browser)",
+        "browserRequirements": "Requires JavaScript and a modern browser",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "isAccessibleForFree": true,
+        "description": "Free browser teleprompter for creators. Set your words-per-minute, see if your script fits the 60-second Shorts/TikTok limit, then scroll full-screen. No account, runs locally.",
+        "publisher": { "@type": "Organization", "name": "SmartCreator Tools", "url": "https://smartcreator.tools/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "SmartCreator Tools", "item": "https://smartcreator.tools/" },
+          { "@type": "ListItem", "position": 2, "name": "CueSheet Teleprompter", "item": "https://smartcreator.tools/teleprompter/" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    /* ===== statisztika-panel ===== */
+    .stat-time{ font-family:var(--font-display); font-weight:700; font-size:clamp(3rem,12vw,5.5rem); line-height:1; letter-spacing:-.03em; }
+    .stat-time.over{ color:var(--flame); }
+    .stat-sub{ font-family:var(--font-mono); font-size:.84rem; color:var(--ink-dim); margin-top:12px; }
+
+    .limit{ margin-top:24px; }
+    .limit-track{ position:relative; height:8px; border-radius:99px; background:var(--line); margin-bottom:26px; }
+    .limit-fill{ height:100%; width:0%; border-radius:99px; background:var(--ink-dim); transition:width .25s var(--ease), background-color .25s, box-shadow .25s; }
+    .limit-fill.over{ background:var(--flame); box-shadow:0 0 12px var(--flame-glow); }
+    .limit-mark{ position:absolute; top:-4px; left:66.66%; height:16px; width:2px; background:var(--ink); }   /* 60s on the 90s scale */
+    .limit-mark span{ position:absolute; top:18px; left:50%; transform:translateX(-50%); font-family:var(--font-mono); font-size:.64rem; color:var(--ink-faint); white-space:nowrap; }
+    .limit-status{ font-family:var(--font-mono); font-size:.78rem; color:var(--ink-dim); line-height:1.5; }
+    .limit-status.over{ color:var(--flame); }
+
+    textarea.input{ resize:vertical; min-height:240px; line-height:1.6; }
+
+    /* ===== teleprompter overlay ===== */
+    .tp-overlay{ position:fixed; inset:0; z-index:100; background:#000; display:none; overflow:hidden; }
+    .tp-overlay.show{ display:block; }
+
+    .tp-line{ position:absolute; top:38%; left:0; right:0; height:0; border-top:2px solid var(--flame); box-shadow:0 0 16px var(--flame-glow); z-index:2; pointer-events:none; }
+    .tp-line::before,.tp-line::after{ content:''; position:absolute; top:-8px; border:8px solid transparent; }
+    .tp-line::before{ left:0; border-left-color:var(--flame); }
+    .tp-line::after{ right:0; border-right-color:var(--flame); }
+
+    .tp-mirror{ position:absolute; inset:0; }
+    .tp-mirror.mir{ transform:scaleX(-1); }
+    .tp-scroll{
+      position:absolute; top:0; left:0; right:0; margin-inline:auto; max-width:min(86vw,900px);
+      color:#fff; font-family:var(--font-display); font-weight:600; line-height:1.5;
+      text-align:center; white-space:pre-wrap; word-break:break-word; will-change:transform; padding:0 4vw;
+    }
+
+    .tp-controls{ position:absolute; bottom:0; left:0; right:0; z-index:3; display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:center; padding:14px; background:linear-gradient(0deg, rgba(0,0,0,.9), transparent); }
+    .tp-btn{ font-family:var(--font-mono); font-size:.78rem; letter-spacing:.03em; color:var(--ink); background:rgba(30,30,34,.92); border:1px solid var(--line); border-radius:var(--r-sm); padding:.6em .9em; cursor:pointer; }
+    .tp-btn:hover{ background:rgba(45,45,52,.96); }
+    .tp-btn.is-active{ color:var(--flame-deep); background:var(--flame); border-color:var(--flame); }
+    .tp-exit{ color:var(--flame); border-color:var(--flame); }
+    .tp-val{ font-family:var(--font-mono); font-size:.82rem; color:var(--flame); min-width:3.4em; text-align:center; }
+    .tp-sep{ width:1px; height:22px; background:var(--line); }
+    .tp-hint{ position:absolute; top:calc(38% + 24px); left:0; right:0; text-align:center; font-family:var(--font-mono); font-size:.8rem; color:var(--ink-faint); z-index:2; pointer-events:none; }
+    .tp-hint.hide{ display:none; }
+  
+    /* BuyMeACoffee footer button — sits on .btn with a custom yellow accent */
+    .btn-bmc{ border-color:#FFDD00; background:rgba(255,221,0,0.05); color:#FFDD00; }
+    .btn-bmc:hover{ border-color:#FFDD00; background:rgba(255,221,0,0.12); box-shadow:0 0 22px rgba(255,221,0,0.25); }
+  </style>
+</head>
+<body>
+
+  <header class="rail">
+    <a class="rail__brand" href="../"><span class="mk" aria-hidden="true"></span> ← SmartCreator·Tools</a>
+    <span class="rail__status"><span class="dot"><span class="led is-on" aria-hidden="true"></span> LOCAL</span></span>
+  </header>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <main id="main" class="section wrap">
+    <p class="label"><span class="idx">[04]</span> · SCRIPT</p>
+    <h1 class="h2" style="margin:10px 0 10px;">CueSheet</h1>
+    <p class="lead" style="margin-bottom:26px;">
+      Type your text, set your speaking pace, and see live whether it fits the 60-second
+      limit. Then one button gives you a full-screen, scrolling teleprompter.
+    </p>
+
+          <p class="assure" aria-label="Privacy guarantees">
+        <span><b>✓</b> No uploads</span>
+        <span><b>✓</b> No account</span>
+        <span><b>✓</b> Runs locally</span>
+        <span><b>✓</b> Private by design</span>
+      </p>
+
+      <div class="tool-grid tool-grid--split">
+
+      <!-- LEFT: text + pace -->
+      <div class="panel stack">
+        <label class="field">
+          <span class="field__label">Text / script</span>
+          <textarea class="input" id="script" placeholder="Paste your video script here…"></textarea>
+        </label>
+
+        <label class="field">
+          <span class="field__label">Speaking pace — <span id="wpmVal" style="color:var(--ink)">140</span> words/min</span>
+          <input type="range" id="wpm" min="100" max="200" step="5" value="140" />
+          <div class="faint mono" style="font-size:.72rem; margin-top:8px;">Average speech: 130–160 words/min. Slower = clearer.</div>
+        </label>
+      </div>
+
+      <!-- RIGHT: timing stats -->
+      <div class="panel">
+        <div class="label" style="margin-bottom:18px;">EXPECTED DURATION</div>
+        <div class="stat-time" id="time">0:00</div>
+        <div class="stat-sub" id="sub">0 words · 0 characters</div>
+
+        <div class="limit">
+          <div class="limit-track">
+            <div class="limit-fill" id="limitFill"></div>
+            <div class="limit-mark" id="limitMark"><span>60s limit</span></div>
+          </div>
+          <div class="limit-status" id="limitStatus">Load some text</div>
+        </div>
+
+        <button class="btn btn-flame" id="startTp" type="button" disabled style="margin-top:24px;">Start teleprompter</button>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap" style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+      <span>CueSheet — all calculations run in your browser, nothing is uploaded.</span>
+      <a class="btn btn-bmc" href="https://buymeacoffee.com/smartcreatorteam"
+         target="_blank" rel="noopener" aria-label="Support the project with a coffee on BuyMeACoffee">
+        ☕ Buy me a coffee
+      </a>
+
+            <nav class="foot__nav" aria-label="Legal links">
+        <a class="foot__link" href="../privacy.html">Privacy</a><span class="foot__sep">·</span>
+        <a class="foot__link" href="../terms.html">Terms</a>
+      </nav>
+      <span class="faint">© 2026 · smartcreator.tools</span>
+    </div>
+  </footer>
+
+  <!-- ============ TELEPROMPTER OVERLAY ============ -->
+  <div class="tp-overlay" id="overlay" aria-hidden="true">
+    <div class="tp-line"></div>
+    <div class="tp-hint" id="tpHint">Press Space to start</div>
+    <div class="tp-mirror" id="tpMirror">
+      <div class="tp-scroll" id="tpScroll"></div>
+    </div>
+    <div class="tp-controls">
+      <button class="tp-btn" id="tpPlay" type="button">▶ Start</button>
+      <span class="tp-sep"></span>
+      <button class="tp-btn" id="tpSlow" type="button">– pace</button>
+      <span class="tp-val" id="tpSpeed">1.0×</span>
+      <button class="tp-btn" id="tpFast" type="button">pace +</button>
+      <span class="tp-sep"></span>
+      <button class="tp-btn" id="tpFontDown" type="button">A−</button>
+      <button class="tp-btn" id="tpFontUp" type="button">A+</button>
+      <button class="tp-btn" id="tpMirrorBtn" type="button">Mirror</button>
+      <button class="tp-btn" id="tpRestart" type="button">Restart</button>
+      <span class="tp-sep"></span>
+      <button class="tp-btn tp-exit" id="tpExit" type="button">Exit (Esc)</button>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const clamp = (v,lo,hi) => Math.max(lo, Math.min(hi, v));
+
+    const ta=$('script'), wpmEl=$('wpm'), wpmVal=$('wpmVal');
+    const timeEl=$('time'), subEl=$('sub'), limitFill=$('limitFill'), limitStatus=$('limitStatus'), startTp=$('startTp');
+
+    /* ============================================================
+       1) TIMING — word count × WPM
+       ============================================================ */
+    const countWords = (t) => (t.trim().match(/\S+/g) || []).length;
+
+    function update() {
+      const text = ta.value;
+      const words = countWords(text);
+      const wpm = Number(wpmEl.value);
+      const seconds = words === 0 ? 0 : (words / wpm) * 60;   // expected speaking time
+
+      timeEl.textContent = formatTime(seconds);
+      subEl.textContent = `${words} words · ${text.length} characters · ${wpm} words/min`;
+
+      const over = seconds > 60;
+      timeEl.classList.toggle('over', over);                 // >60s -> narancs
+
+      // limit bar (90s scale, with the 60s marker)
+      limitFill.style.width = (Math.min(seconds / 90, 1) * 100) + '%';
+      limitFill.classList.toggle('over', over);
+
+      if (words === 0) { limitStatus.textContent = 'Load some text'; limitStatus.classList.remove('over'); }
+      else if (over)   { limitStatus.textContent = `${Math.ceil(seconds - 60)} s over the 60s limit — trim the text or speed up`; limitStatus.classList.add('over'); }
+      else             { limitStatus.textContent = `${Math.floor(60 - seconds)} s under the 60s limit ✓`; limitStatus.classList.remove('over'); }
+
+      startTp.disabled = words === 0;
+    }
+    function formatTime(s) {
+      const total = Math.round(s);
+      return Math.floor(total / 60) + ':' + String(total % 60).padStart(2, '0');
+    }
+
+    /* ============================================================
+       2) TELEPROMPTER — the whole text scrolls through over the estimated time
+          across the central reading line -> the average pace is the set WPM.
+       ============================================================ */
+    const overlay=$('overlay'), tpMirror=$('tpMirror'), tpScroll=$('tpScroll'), tpHint=$('tpHint');
+    const tpPlay=$('tpPlay'), tpSpeed=$('tpSpeed');
+
+    const tp = { open:false, playing:false, progress:0, speed:1, font:46, raf:null, last:null };
+
+    // baseDuration: total speaking time (s) at the set WPM
+    function baseDuration() {
+      const words = countWords(ta.value);
+      const wpm = Number(wpmEl.value);
+      return words === 0 ? 1 : (words / wpm) * 60;
+    }
+
+    function openPrompter() {
+      tpScroll.textContent = ta.value;       // pre-wrap preserves the line breaks
+      tpScroll.style.fontSize = tp.font + 'px';
+      tp.progress = 0; tp.playing = false; tp.speed = 1; tp.last = null;
+      tpMirror.classList.remove('mir');
+      tpHint.classList.remove('hide');
+      overlay.classList.add('show');
+      overlay.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      tp.open = true;
+      updateTpUI();
+      applyProgress();
+      tp.raf = requestAnimationFrame(tpTick);
+    }
+    function closePrompter() {
+      tp.open = false; tp.playing = false;
+      cancelAnimationFrame(tp.raf);
+      overlay.classList.remove('show');
+      overlay.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    function tpTick(now) {
+      if (!tp.open) return;
+      if (tp.last == null) tp.last = now;
+      const dt = (now - tp.last) / 1000; tp.last = now;
+      if (tp.playing) {
+        const T = Math.max(1, baseDuration() / tp.speed);    // the scroll runs over this much time
+        tp.progress = Math.min(tp.progress + dt / T, 1);
+        applyProgress();
+        if (tp.progress >= 1) { tp.playing = false; updateTpUI(); }
+      }
+      tp.raf = requestAnimationFrame(tpTick);
+    }
+
+    // the text gets a resolution-dependent height; we read it fresh every frame
+    function applyProgress() {
+      const H = tpScroll.scrollHeight;
+      const lineY = window.innerHeight * 0.38;               // reading line at 38%
+      tpScroll.style.transform = `translateY(${lineY - tp.progress * H}px)`;
+    }
+
+    function togglePlay() {
+      tp.playing = !tp.playing;
+      if (tp.playing) tpHint.classList.add('hide');
+      updateTpUI();
+    }
+    function updateTpUI() {
+      tpPlay.textContent = tp.playing ? '⏸ Pause' : '▶ Start';
+      tpPlay.classList.toggle('is-active', tp.playing);
+      tpSpeed.textContent = tp.speed.toFixed(1) + '×';
+    }
+
+    /* ---------- prompter controls ---------- */
+    tpPlay.addEventListener('click', togglePlay);
+    $('tpSlow').addEventListener('click', () => { tp.speed = clamp(tp.speed - 0.1, 0.5, 3); updateTpUI(); });
+    $('tpFast').addEventListener('click', () => { tp.speed = clamp(tp.speed + 0.1, 0.5, 3); updateTpUI(); });
+    $('tpFontDown').addEventListener('click', () => { tp.font = clamp(tp.font - 4, 22, 90); tpScroll.style.fontSize = tp.font + 'px'; applyProgress(); });
+    $('tpFontUp').addEventListener('click', () => { tp.font = clamp(tp.font + 4, 22, 90); tpScroll.style.fontSize = tp.font + 'px'; applyProgress(); });
+    $('tpMirrorBtn').addEventListener('click', (e) => { tpMirror.classList.toggle('mir'); e.currentTarget.classList.toggle('is-active'); });
+    $('tpRestart').addEventListener('click', () => { tp.progress = 0; applyProgress(); });
+    $('tpExit').addEventListener('click', closePrompter);
+
+    document.addEventListener('keydown', (e) => {
+      if (!tp.open) return;
+      if (e.code === 'Space') { e.preventDefault(); togglePlay(); }
+      else if (e.code === 'Escape') { closePrompter(); }
+      else if (e.code === 'ArrowUp') { e.preventDefault(); tp.speed = clamp(tp.speed + 0.1, 0.5, 3); updateTpUI(); }
+      else if (e.code === 'ArrowDown') { e.preventDefault(); tp.speed = clamp(tp.speed - 0.1, 0.5, 3); updateTpUI(); }
+    });
+    window.addEventListener('resize', () => { if (tp.open) applyProgress(); });
+
+    /* ---------- events ---------- */
+    ta.addEventListener('input', update);
+    wpmEl.addEventListener('input', () => { wpmVal.textContent = wpmEl.value; update(); });
+    startTp.addEventListener('click', openPrompter);
+
+    update();
+  })();
+  </script>
+  <!-- ============================================================
+       BUYMEACOFFEE — official floating widget, placed before the closing body tag.
+       The button colour matches the shared.css orange neon: data-color #FF5A1F.
+       data-id = the BMC username: buymeacoffee.com/smartcreatorteam
+       ============================================================ -->
+  <script
+    data-name="BMC-Widget"
+    data-cfasync="false"
+    src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js"
+    data-id="smartcreatorteam"
+    data-description="Support SmartCreator Tools!"
+    data-message="If this tool helped, treat me to a coffee ☕"
+    data-color="#FF5A1F"
+    data-position="Right"
+    data-x_margin="18"
+    data-y_margin="18">
+  </script>
+
+</body>
+</html>

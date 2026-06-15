@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI Background Remover — Free, No Upload | SmartCreator Tools</title>
+  <meta name="description" content="Free AI background remover that runs in your browser. Cut a person or product out of any photo, get a transparent PNG, refine edges and optionally add a neon outline. No upload, no account — private by design." />
+
+  <link rel="stylesheet" href="../shared.css" />
+
+  <meta name="keywords" content="background remover, remove background, ai background remover, transparent png, free background remover, rmbg" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://smartcreator.tools/background-remover/" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#0a0a0b" />
+  <meta name="color-scheme" content="dark" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <meta property="og:site_name" content="SmartCreator Tools" />
+  <meta property="og:title" content="Smart Background Remover" />
+  <meta property="og:description" content="Free AI background remover that runs in your browser. Cut a person or product out of any photo, get a transparent PNG, refine edges and optionally add a neon outline. No upload, no account — private by design." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://smartcreator.tools/background-remover/" />
+  <meta property="og:image" content="https://smartcreator.tools/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Smart Background Remover" />
+  <meta name="twitter:description" content="Free AI background remover that runs in your browser. Cut a person or product out of any photo, get a transparent PNG, refine edges and optionally add a neon outline. No upload, no account — private by design." />
+  <meta name="twitter:image" content="https://smartcreator.tools/og-image.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebApplication", "name": "Smart Background Remover", "url": "https://smartcreator.tools/background-remover/", "applicationCategory": "DesignApplication",
+        "operatingSystem": "Any (modern web browser)", "browserRequirements": "Requires JavaScript and a modern browser",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }, "isAccessibleForFree": true,
+        "description": "Free AI background remover that runs in your browser. Cut a person or product out of any photo, get a transparent PNG, refine edges and optionally add a neon outline. No upload, no account — private by design.", "publisher": { "@type": "Organization", "name": "SmartCreator Tools", "url": "https://smartcreator.tools/" } },
+      { "@type": "BreadcrumbList", "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "SmartCreator Tools", "item": "https://smartcreator.tools/" },
+        { "@type": "ListItem", "position": 2, "name": "Smart Background Remover", "item": "https://smartcreator.tools/background-remover/" } ] }
+    ]
+  }
+  </script>
+
+  <!-- ============================================================
+       AI MODELS — neither is loaded from a static script src!
+       We assemble the URLs in JS from PIECES, because the
+       "package@version" pattern looks like an email address, and some
+       email-obfuscation layers mangle it (this caused the earlier 400/MIME error).
+         • Fast mode: @mediapipe/selfie_segmentation  (dynamic script)
+         • HQ mode:   @huggingface/transformers + briaai/RMBG-1.4 (dynamic import)
+       ============================================================ -->
+
+  <style>
+    .seg{ display:flex; gap:8px; flex-wrap:wrap; }
+    .seg .btn{ flex:1 1 auto; }
+    .seg .btn.is-active{ background:var(--flame); color:var(--flame-deep); border-color:var(--flame); font-weight:700; }
+
+    .btn-row2{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+
+    .row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .swatches{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .swatch{ width:28px; height:28px; border-radius:8px; border:2px solid var(--line); cursor:pointer; padding:0; transition:.15s var(--ease); }
+    .swatch:hover{ transform:translateY(-1px); }
+    .swatch.is-active{ border-color:var(--flame); box-shadow:0 0 0 2px var(--flame-glow); }
+    input[type="color"]{ width:48px; height:30px; border:1px solid var(--line); border-radius:8px; background:var(--panel); cursor:pointer; padding:2px; }
+
+    .range-head{ display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:.78rem; color:var(--ink-dim); margin-bottom:8px; }
+    .range-head b{ color:var(--flame); }
+    .range-hint{ font-family:var(--font-mono); font-size:.68rem; color:var(--ink-faint); margin-top:6px; }
+
+    .toggle.is-active{ background:var(--flame); color:var(--flame-deep); border-color:var(--flame); font-weight:700; }
+    .subpanel{ border-left:2px solid var(--line); padding-left:14px; display:grid; gap:16px; }
+
+    .btn-run{ font-size:1rem; padding:15px 18px; }
+    .btn-hq{ font-size:.82rem; }
+
+    /* progress: determinate (HQ download %) OR indeterminate (AI computing) */
+    .prog{ display:grid; gap:8px; }
+    .prog__label{ font-family:var(--font-mono); font-size:.74rem; color:var(--ink-dim); }
+    .prog__track{ height:8px; border-radius:99px; background:var(--line); overflow:hidden; position:relative; }
+    .prog__fill{ height:100%; width:0%; border-radius:99px; background:var(--flame); box-shadow:0 0 12px var(--flame-glow); transition:width .2s var(--ease); }
+    .prog__fill.is-indet{ width:42% !important; transition:none; animation:indet 1.1s var(--ease) infinite; }
+    @keyframes indet{ 0%{ transform:translateX(-110%);} 100%{ transform:translateX(360%);} }
+
+    #stage{ max-width:100%; height:auto; display:block; margin:0 auto; }
+    #stage.brush-on{ cursor:crosshair; touch-action:none; }
+    .hint-line{ font-family:var(--font-mono); font-size:.74rem; color:var(--ink-faint); text-align:center; }
+    .is-hidden{ display:none !important; }
+    .btn-bmc{ border-color:#FFDD00; background:rgba(255,221,0,0.05); color:#FFDD00; }
+    .btn-bmc:hover{ border-color:#FFDD00; background:rgba(255,221,0,0.12); box-shadow:0 0 22px rgba(255,221,0,0.25); }
+  </style>
+</head>
+<body>
+
+  <header class="rail">
+    <a class="rail__brand" href="../"><span class="mk" aria-hidden="true"></span> ← SmartCreator·Tools</a>
+    <span class="rail__status"><span class="dot"><span class="led" id="modelLed" aria-hidden="true"></span> <span id="modelState">AI LOADING…</span></span></span>
+  </header>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <main id="main" class="section wrap">
+    <p class="label"><span class="idx">[I·03]</span> · AI · IMAGE</p>
+    <h1 class="h2" style="margin:10px 0 10px;">Smart Background Remover</h1>
+    <p class="lead" style="margin-bottom:26px;">
+      Remove the background from <b>any photo</b> — people, products, pets, objects — right in your browser.
+      The <b>HQ engine (RMBG-1.4)</b> runs by default for the cleanest cut, with automatic edge refinement and a
+      manual brush for touch-ups. A fast people-only mode is also available. Nothing is uploaded, $0 server cost.
+    </p>
+
+          <p class="assure" aria-label="Privacy guarantees">
+        <span><b>✓</b> No uploads</span>
+        <span><b>✓</b> No account</span>
+        <span><b>✓</b> Runs locally</span>
+        <span><b>✓</b> Private by design</span>
+      </p>
+
+      <div class="tool-grid tool-grid--split">
+
+      <!-- LEFT: input + run + refinement + brush + sticker -->
+      <div class="panel stack">
+        <div class="field">
+          <span class="field__label">Photo</span>
+          <label class="dropzone" id="dz">
+            <input type="file" id="file" accept="image/*" />
+            <div class="dropzone__hint" id="dzHint">
+              <b>Drop your photo here</b>, or click<br />
+              <span class="faint">any photo — people, products, pets, objects</span>
+            </div>
+          </label>
+        </div>
+
+        <button class="btn btn-flame btn-run" id="runHQ" type="button" disabled>Remove background — HQ · best quality</button>
+        <button class="btn btn-hq" id="run" type="button" disabled>Loading fast model…</button>
+        <p class="range-hint" style="margin-top:-2px;">HQ uses the RMBG-1.4 AI and works on <b>any subject</b>; the first run downloads ~44&nbsp;MB once, then it's cached. Fast mode is instant but people-only.</p>
+
+        <div class="prog is-hidden" id="progWrap">
+          <span class="prog__label" id="progLabel">The AI is computing…</span>
+          <div class="prog__track"><div class="prog__fill" id="progFill"></div></div>
+        </div>
+
+        <div class="faint mono" id="status" style="font-size:.74rem; min-height:1.1em;" aria-live="polite"></div>
+
+        <hr style="border:none; border-top:1px solid var(--line); margin:4px 0;" />
+
+        <!-- automatic edge refinement -->
+        <div class="field">
+          <span class="field__label">Edge refinement</span>
+          <button class="btn toggle is-active" id="autoRefine" type="button" aria-pressed="true">Auto edge refinement (guided + despill): ON</button>
+        </div>
+        <div class="field">
+          <div class="range-head"><span>Edge softness</span><b id="edgeVal">45</b></div>
+          <input type="range" id="edge" min="0" max="100" step="1" value="45" />
+          <div class="range-hint">Left = softer (hair), right = sharper, cleaner edge.</div>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--line); margin:4px 0;" />
+
+        <!-- manual brush -->
+        <div class="field">
+          <span class="field__label">Manual touch-up</span>
+          <button class="btn toggle" id="brushToggle" type="button" aria-pressed="false">Brush: OFF</button>
+        </div>
+        <div class="subpanel is-hidden" id="brushPanel">
+          <div class="field">
+            <span class="field__label">Brush mode</span>
+            <div class="seg" id="brushMode">
+              <button class="btn is-active" type="button" data-m="keep">Restore</button>
+              <button class="btn" type="button" data-m="remove">Erase</button>
+            </div>
+          </div>
+          <div class="field">
+            <div class="range-head"><span>Brush size</span><b id="brushVal">40 px</b></div>
+            <input type="range" id="brushSize" min="6" max="160" step="2" value="40" />
+            <div class="range-hint">Paint directly on the preview. "Restore" = keep the subject, "Erase" = send to background.</div>
+          </div>
+          <div class="btn-row2">
+            <button class="btn" id="undoBtn" type="button">↶ Undo</button>
+            <button class="btn" id="clearBrush" type="button">Clear manual</button>
+          </div>
+        </div>
+
+        <hr style="border:none; border-top:1px solid var(--line); margin:4px 0;" />
+
+        <!-- sticker outline -->
+        <div class="field">
+          <span class="field__label">Sticker border · [I·02] StickerCraft</span>
+          <button class="btn toggle" id="sticker" type="button" aria-pressed="false">Add border: KI</button>
+        </div>
+        <div class="subpanel is-hidden" id="stickerPanel">
+          <div class="field">
+            <div class="range-head"><span>Outline thickness</span><b id="thickVal">14 px</b></div>
+            <input type="range" id="thick" min="0" max="40" step="1" value="14" />
+          </div>
+          <div class="field">
+            <span class="field__label">Outline colour</span>
+            <div class="row">
+              <input type="color" id="color" value="#ffffff" />
+              <div class="swatches" id="swatches">
+                <button class="swatch is-active" type="button" data-c="#ffffff" style="background:#ffffff" title="White"></button>
+                <button class="swatch" type="button" data-c="#0a0a0b" style="background:#0a0a0b" title="Black"></button>
+                <button class="swatch" type="button" data-c="#FF5A1F" style="background:#FF5A1F" title="Neon orange"></button>
+                <button class="swatch" type="button" data-c="#39FF14" style="background:#39FF14" title="Neon green"></button>
+                <button class="swatch" type="button" data-c="#FF2D95" style="background:#FF2D95" title="Neon pink"></button>
+                <button class="swatch" type="button" data-c="#00E5FF" style="background:#00E5FF" title="Cyan"></button>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <button class="btn toggle glow-toggle" id="glow" type="button" aria-pressed="false">Neon glow: KI</button>
+          </div>
+        </div>
+
+        <button class="btn btn-flame" id="dl" type="button" disabled>Download transparent PNG</button>
+      </div>
+
+      <!-- RIGHT: live preview (checkerboard = transparency); the brush draws here -->
+      <div class="preview">
+        <div style="display:flex; flex-direction:column; gap:12px; width:100%;">
+          <canvas id="stage" width="480" height="360"></canvas>
+          <p class="hint-line" id="hintLine">Upload a photo, then press "Remove background".</p>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ============ FOOTER (+ BuyMeACoffee button) ============ -->
+  <footer class="foot">
+    <div class="wrap" style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+      <span>The AI segmentation, refinement and cutout all run in your browser — your photo never leaves your device.</span>
+      <a class="btn btn-bmc" href="https://buymeacoffee.com/smartcreatorteam"
+         target="_blank" rel="noopener" aria-label="Support the project with a coffee on BuyMeACoffee">
+        ☕ Buy me a coffee
+      </a>
+      <nav class="foot__nav" aria-label="Legal links">
+        <a class="foot__link" href="../privacy.html">Privacy</a><span class="foot__sep">·</span>
+        <a class="foot__link" href="../terms.html">Terms</a>
+      </nav>
+      <span class="faint">© 2026 · smartcreator.tools</span>
+    </div>
+  </footer>
+
+  <script>
+  (() => {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const clamp  = (v,lo,hi) => Math.max(lo, Math.min(hi, v));
+    const clampi = (v,lo,hi) => v<lo?lo:(v>hi?hi:v);
+
+    /* state:
+       imgData    — original image pixels (w×h)
+       rawAlpha   — a MODELL nyers maszkja (0..1)            <- MediaPipe VAGY RMBG
+       guidedAlpha— the refined mask (guided + erosion)
+       baseRGB    — decontaminated RGB (Uint8ClampedArray w*h*4)
+       keepBuf/removeBuf — the manual brush additions (0..~2)
+       keyedCanvas— the cut-out subject (on a transparent background) */
+    const state = {
+      imgData:null, w:0, h:0,
+      rawAlpha:null, guidedAlpha:null, baseRGB:null,
+      keepBuf:null, removeBuf:null, undo:[],
+      keyedCanvas:document.createElement('canvas'),
+      glow:false, done:false, brushOn:false
+    };
+
+    const dz=$('dz'), file=$('file'), dzHint=$('dzHint');
+    const runBtn=$('run'), runHQBtn=$('runHQ');
+    const progWrap=$('progWrap'), progLabel=$('progLabel'), progFill=$('progFill'), statusEl=$('status');
+    const autoRefineBtn=$('autoRefine'), edge=$('edge'), edgeVal=$('edgeVal');
+    const brushToggle=$('brushToggle'), brushPanel=$('brushPanel'), brushModeSeg=$('brushMode'), brushSize=$('brushSize'), brushVal=$('brushVal'), undoBtn=$('undoBtn'), clearBrushBtn=$('clearBrush');
+    const stickerBtn=$('sticker'), stickerPanel=$('stickerPanel'), thick=$('thick'), thickVal=$('thickVal'), color=$('color'), swatches=$('swatches'), glowBtn=$('glow');
+    const dlBtn=$('dl'), stage=$('stage'), hintLine=$('hintLine');
+    const modelLed=$('modelLed'), modelState=$('modelState');
+
+    const stickerOn = () => stickerBtn.classList.contains('is-active');
+    const autoRefineOn = () => autoRefineBtn.classList.contains('is-active');
+    const brushMode = () => [...brushModeSeg.children].find(b=>b.classList.contains('is-active')).dataset.m;
+
+    /* ============================================================
+       MEDIAPIPE (fast mode) — dynamic load, chunked URL
+       ============================================================ */
+    const MP_PKG = '@mediapipe/selfie_segmentation';
+    const MP_VER = '0.1.1675465747';
+    const MP_BASE = 'https://cdn.jsdelivr.net/npm/' + MP_PKG + '@' + MP_VER;
+    let segmenter = null, mpReady = false, mpPending = null;
+
+    function loadMediaPipe() {
+      return new Promise((resolve, reject) => {
+        if (typeof SelfieSegmentation !== 'undefined') return resolve();
+        const s = document.createElement('script');
+        s.crossOrigin = 'anonymous';
+        s.src = MP_BASE + '/selfie_segmentation.js';
+        s.onload = () => resolve();
+        s.onerror = () => reject(new Error('the CDN is unreachable'));
+        document.head.appendChild(s);
+      });
+    }
+    function initMediaPipe() {
+      segmenter = new SelfieSegmentation({ locateFile: (f) => `${MP_BASE}/${f}` });
+      segmenter.setOptions({ modelSelection: 0 });
+      segmenter.onResults((results) => { if (mpPending) { const p = mpPending; mpPending = null; p(results); } });
+      const ready = () => { mpReady = true; modelLed.classList.add('is-on'); modelState.textContent = 'AI READY'; if (state.imgData) runBtn.disabled = false; setRunLabel(); };
+      if (segmenter.initialize) segmenter.initialize().then(ready).catch((e)=>{ console.warn('initialize fallback:', e); ready(); });
+      else ready();
+    }
+    function mpSegment(canvas) {
+      return new Promise((resolve, reject) => {
+        const to = setTimeout(() => { mpPending = null; reject(new Error('timeout')); }, 30000);
+        mpPending = (r) => { clearTimeout(to); resolve(r); };
+        try { segmenter.send({ image: canvas }).catch((e)=>{ clearTimeout(to); mpPending=null; reject(e); }); }
+        catch (e) { clearTimeout(to); mpPending=null; reject(e); }
+      });
+    }
+
+    /* ============================================================
+       HQ MODE — Transformers.js + briaai/RMBG-1.4, dynamic ESM import
+       (chunked URL). Uses WebGPU if available; otherwise WASM.
+       ============================================================ */
+    const HF_PKG = '@huggingface/transformers';
+    const HF_VER = '4.2.0';
+    let tf = null, rmbgModel = null, rmbgProcessor = null, rmbgReady = false;
+
+    async function loadRMBG() {
+      if (rmbgReady) return;
+      showProg(true, 'Loading HQ model (Transformers.js)…');
+      // dinamikus ESM import a darabolt URL-lel
+      tf = await import(/* @vite-ignore */ ('https://cdn.jsdelivr.net/npm/' + HF_PKG + '@' + HF_VER));
+      if (tf.env) { tf.env.allowLocalModels = false; }
+      const device = ('gpu' in navigator) ? 'webgpu' : 'wasm';
+      const prog = (p) => {
+        if (p && p.status === 'progress' && p.total) { showProg(false, 'Downloading HQ model…'); setProg(Math.round(p.loaded / p.total * 100)); }
+        else if (p && p.status === 'done') { /* file ready */ }
+      };
+      // load the model + processor (weights pulled from the HF Hub, cached in the browser)
+      rmbgModel = await tf.AutoModel.from_pretrained('briaai/RMBG-1.4', { device, dtype: 'fp32', progress_callback: prog });
+      rmbgProcessor = await tf.AutoProcessor.from_pretrained('briaai/RMBG-1.4', { progress_callback: prog });
+      rmbgReady = true;
+    }
+
+    async function runRMBG() {
+      if (!state.imgData) return;
+      setBusy(true, 'HQ processing…');
+      try {
+        await loadRMBG();
+        showProg(true, 'HQ processing — RMBG-1.4…');
+        const { w, h } = state;
+        const work = document.createElement('canvas'); work.width = w; work.height = h;
+        work.getContext('2d').putImageData(state.imgData, 0, 0);
+
+        // RawImage from the current (EXIF-correct, scaled) work image
+        const image = await tf.RawImage.fromURL(work.toDataURL('image/png'));
+        const { pixel_values } = await rmbgProcessor(image);
+        const { output } = await rmbgModel({ input: pixel_values });
+        // mask tensor 0..1 -> uint8 image -> upscaled to the original size
+        const maskImg = await tf.RawImage.fromTensor(output[0].mul(255).to('uint8')).resize(w, h);
+
+        const md = maskImg.data, ch = maskImg.channels || 1;
+        const rawAlpha = new Float32Array(w * h);
+        for (let i = 0; i < w * h; i++) rawAlpha[i] = md[i * ch] / 255;
+
+        state.rawAlpha = rawAlpha;
+        resetEdits();
+        state.done = true;
+        refine(); composite();
+        dlBtn.disabled = false;
+        hintLine.textContent = 'HQ done — refine with the slider or the manual brush.';
+        setStatus('HQ (RMBG-1.4) done. It usually handles fine detail (hair, gaps) well too.');
+      } catch (e) {
+        console.error(e);
+        setStatus('HQ mode did not run: ' + (e && e.message ? e.message : e) + ' — it needs the network and WebGPU/WASM. The fast mode still works meanwhile.');
+      } finally { setBusy(false); }
+    }
+
+    /* ============================================================
+       LOADING — EXIF-correct orientation, ≤1280px work size
+       ============================================================ */
+    async function loadImage(f) {
+      if (!f || !f.type.startsWith('image/')) return;
+      let bmp;
+      try { bmp = await createImageBitmap(f, { imageOrientation: 'from-image' }); }
+      catch (e) { bmp = await new Promise((res, rej) => { const im=new Image(); const u=URL.createObjectURL(f); im.onload=()=>{URL.revokeObjectURL(u);res(im);}; im.onerror=()=>{URL.revokeObjectURL(u);rej(e);}; im.src=u; }); }
+      const sw = bmp.naturalWidth || bmp.width, sh = bmp.naturalHeight || bmp.height;
+      const MAX = 1280, scale = Math.min(1, MAX / Math.max(sw, sh));
+      const w = Math.max(1, Math.round(sw * scale)), h = Math.max(1, Math.round(sh * scale));
+
+      const src = document.createElement('canvas'); src.width = w; src.height = h;
+      const sctx = src.getContext('2d', { willReadFrequently: true });
+      sctx.drawImage(bmp, 0, 0, w, h);
+      state.imgData = sctx.getImageData(0, 0, w, h);
+      state.w = w; state.h = h;
+      state.rawAlpha = null; state.guidedAlpha = null; state.baseRGB = null; state.done = false;
+      state.keepBuf = new Float32Array(w * h); state.removeBuf = new Float32Array(w * h); state.undo = [];
+      if (bmp.close) bmp.close();
+
+      stage.width = w; stage.height = h;
+      stage.getContext('2d').putImageData(state.imgData, 0, 0);
+
+      dzHint.innerHTML = `<b>${escapeHtml(f.name)}</b><br /><span class="faint">${sw}×${sh}px${scale<1 ? ' · work size '+w+'×'+h : ''}</span>`;
+      hintLine.textContent = 'Press "Remove background" (HQ, or the fast mode).';
+      dlBtn.disabled = true;
+      runBtn.disabled = !mpReady; runHQBtn.disabled = false;
+      setRunLabel(); setStatus('');
+    }
+
+    /* ============================================================
+       FAST RUN — MediaPipe mask -> refinement
+       ============================================================ */
+    async function runFast() {
+      if (!state.imgData || !mpReady) return;
+      setBusy(true, 'The AI is computing…');
+      try {
+        const { w, h } = state;
+        const work = document.createElement('canvas'); work.width = w; work.height = h;
+        work.getContext('2d').putImageData(state.imgData, 0, 0);
+        const results = await mpSegment(work);
+
+        const mc = document.createElement('canvas'); mc.width = w; mc.height = h;
+        const mctx = mc.getContext('2d', { willReadFrequently: true });
+        mctx.drawImage(results.segmentationMask, 0, 0, w, h);
+        const md = mctx.getImageData(0, 0, w, h).data;
+        const rawAlpha = new Float32Array(w * h);
+        for (let i = 0; i < w * h; i++) rawAlpha[i] = md[i * 4] / 255;   // white=person -> alpha
+
+        state.rawAlpha = rawAlpha;
+        resetEdits();
+        state.done = true;
+        refine(); composite();
+        dlBtn.disabled = false;
+        hintLine.textContent = 'Done — the checkerboard shows the transparent background. Refine with the slider / brush.';
+        setStatus('Background removed (fast mode). Fix rough spots with the manual brush, or try HQ mode.');
+      } catch (e) {
+        console.error(e);
+        setStatus('Background removal failed: ' + (e && e.message ? e.message : e));
+      } finally { setBusy(false); }
+    }
+
+    /* ============================================================
+       ★ AUTOMATIC EDGE REFINEMENT
+       ------------------------------------------------------------
+       1) GUIDED FILTER: refine the mask (p) using the image LUMINANCE (I)
+          as the guide. Along image edges the guided filter
+          "snaps" the soft mask onto the real contour -> the
+          upscaled, blocky staircase disappears. (He et al., with box filters.)
+       2) EROSION (1px min): trims the leftover background halo at the edge.
+       3) DECONTAMINATION (despill): pull the colour of semi-transparent edge pixels
+          toward the surrounding CLEAN foreground colour (background comes only
+          from a blur weighted by the foreground mask) -> no coloured (blue) fringe.
+       ============================================================ */
+    function refine() {
+      const { w, h } = state;
+      if (!state.rawAlpha) return;
+      if (autoRefineOn()) {
+        const d = state.imgData.data;
+        const I = new Float32Array(w * h);
+        for (let i = 0; i < w * h; i++) I[i] = (0.299*d[i*4] + 0.587*d[i*4+1] + 0.114*d[i*4+2]) / 255;
+
+        const r = Math.max(4, Math.round(Math.min(w, h) * 0.012));
+        let gA = guidedFilter(I, state.rawAlpha, w, h, r, 1e-3);
+        gA = erodeMin(gA, w, h, 1);                       // slight choke against the halo
+        state.guidedAlpha = gA;
+        state.baseRGB = decontaminate(d, gA, w, h, Math.max(2, r >> 1));
+      } else {
+        state.guidedAlpha = state.rawAlpha;
+        state.baseRGB = state.imgData.data;                // raw, without refinement
+      }
+    }
+
+    // box filter (separable, sliding window, O(n)) — Float32 in, Float32 out
+    function boxFilter(src, w, h, r) {
+      const win = 2*r + 1, tmp = new Float32Array(w*h), dst = new Float32Array(w*h);
+      for (let y = 0; y < h; y++) {
+        const row = y*w; let acc = 0;
+        for (let k = -r; k <= r; k++) acc += src[row + clampi(k,0,w-1)];
+        for (let x = 0; x < w; x++) { tmp[row+x] = acc/win; acc += src[row+clampi(x+r+1,0,w-1)] - src[row+clampi(x-r,0,w-1)]; }
+      }
+      for (let x = 0; x < w; x++) {
+        let acc = 0;
+        for (let k = -r; k <= r; k++) acc += tmp[clampi(k,0,h-1)*w + x];
+        for (let y = 0; y < h; y++) { dst[y*w+x] = acc/win; acc += tmp[clampi(y+r+1,0,h-1)*w+x] - tmp[clampi(y-r,0,h-1)*w+x]; }
+      }
+      return dst;
+    }
+
+    // guided filter (grey guide): q ≈ a·I + b, edge-aligned mask
+    function guidedFilter(I, p, w, h, r, eps) {
+      const N = w*h;
+      const meanI = boxFilter(I, w, h, r), meanP = boxFilter(p, w, h, r);
+      const Ip = new Float32Array(N), II = new Float32Array(N);
+      for (let i = 0; i < N; i++) { Ip[i] = I[i]*p[i]; II[i] = I[i]*I[i]; }
+      const meanIp = boxFilter(Ip, w, h, r), meanII = boxFilter(II, w, h, r);
+      const a = new Float32Array(N), b = new Float32Array(N);
+      for (let i = 0; i < N; i++) {
+        const varI = meanII[i] - meanI[i]*meanI[i];
+        const covIp = meanIp[i] - meanI[i]*meanP[i];
+        a[i] = covIp / (varI + eps);
+        b[i] = meanP[i] - a[i]*meanI[i];
+      }
+      const mA = boxFilter(a, w, h, r), mB = boxFilter(b, w, h, r);
+      const q = new Float32Array(N);
+      for (let i = 0; i < N; i++) q[i] = clamp(mA[i]*I[i] + mB[i], 0, 1);
+      return q;
+    }
+
+    // minimum filter (erosion) with a small radius, separated
+    function erodeMin(src, w, h, r) {
+      if (r <= 0) return src;
+      const tmp = new Float32Array(w*h), dst = new Float32Array(w*h);
+      for (let y = 0; y < h; y++) { const row = y*w; for (let x = 0; x < w; x++) { let m = 1e9; for (let k = -r; k <= r; k++){ const v = src[row+clampi(x+k,0,w-1)]; if (v<m) m=v; } tmp[row+x]=m; } }
+      for (let x = 0; x < w; x++) { for (let y = 0; y < h; y++) { let m = 1e9; for (let k = -r; k <= r; k++){ const v = tmp[clampi(y+k,0,h-1)*w+x]; if (v<m) m=v; } dst[y*w+x]=m; } }
+      return dst;
+    }
+
+    // decontamination: pull the edge colour toward the CLEAN foreground colour
+    function decontaminate(rgb, alpha, w, h, r) {
+      const N = w*h;
+      const fg = new Float32Array(N);
+      for (let i = 0; i < N; i++) fg[i] = alpha[i] > 0.85 ? 1 : 0;     // reliable foreground
+      const fgB = boxFilter(fg, w, h, r);
+      const out = new Uint8ClampedArray(N * 4);
+      for (let c = 0; c < 3; c++) {
+        const ch = new Float32Array(N);
+        for (let i = 0; i < N; i++) ch[i] = rgb[i*4+c] * fg[i];
+        const chB = boxFilter(ch, w, h, r);
+        for (let i = 0; i < N; i++) {
+          const denom = fgB[i] > 1e-3 ? fgB[i] : 1;
+          const fgColor = chB[i] / denom;                  // background-free local foreground colour
+          const a = alpha[i];
+          out[i*4+c] = rgb[i*4+c]*a + fgColor*(1 - a);      // cleaner colour at the edge
+        }
+      }
+      for (let i = 0; i < N; i++) out[i*4+3] = 255;
+      return out;
+    }
+
+    /* ============================================================
+       MANUAL BRUSH — pointwise correction of the cut-out mask
+       ------------------------------------------------------------
+       keepBuf  : "restore" -> ADD to alpha (keep the foreground)
+       removeBuf: "erase"   -> SUBTRACT from alpha (send to background)
+       Final alpha: clamp( refined_alpha + keep − remove, 0..1 ).
+       Soft circle (gaussian falloff), the stroke interpolated between two points.
+       ============================================================ */
+    function stampDisc(ix, iy, mode) {
+      const R = +brushSize.value, w = state.w, h = state.h;
+      const buf = (mode === 'remove') ? state.removeBuf : state.keepBuf;
+      const x0 = Math.max(0, Math.floor(ix - R)), x1 = Math.min(w-1, Math.ceil(ix + R));
+      const y0 = Math.max(0, Math.floor(iy - R)), y1 = Math.min(h-1, Math.ceil(iy + R));
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+        const dx = x - ix, dy = y - iy, dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist > R) continue;
+        const fall = 1 - dist / R;                          // linear -> squared: soft centre
+        buf[y*w + x] = Math.min(2, buf[y*w + x] + 0.35 * fall * fall);
+      }
+    }
+    function stampLine(a, b, mode) {
+      const R = +brushSize.value, step = Math.max(1, R * 0.4);
+      const dx = b.x - a.x, dy = b.y - a.y, len = Math.sqrt(dx*dx + dy*dy);
+      const n = Math.max(1, Math.ceil(len / step));
+      for (let i = 0; i <= n; i++) stampDisc(a.x + dx*i/n, a.y + dy*i/n, mode);
+    }
+    function evToImg(e) {
+      const rect = stage.getBoundingClientRect();
+      const sx = stage.width / rect.width, sy = stage.height / rect.height;
+      const pad = stickerOn() ? (+thick.value + 6) : 0;
+      return { x: (e.clientX - rect.left) * sx - pad, y: (e.clientY - rect.top) * sy - pad };
+    }
+    function snapshotUndo() {
+      if (!state.keepBuf) return;
+      const k = state.keepBuf, r = state.removeBuf, sk = new Uint8Array(k.length), sr = new Uint8Array(r.length);
+      for (let i = 0; i < k.length; i++) { sk[i] = Math.min(255, k[i]*127); sr[i] = Math.min(255, r[i]*127); }
+      state.undo.push({ k: sk, r: sr });
+      if (state.undo.length > 8) state.undo.shift();
+    }
+    function doUndo() {
+      const s = state.undo.pop(); if (!s) return;
+      for (let i = 0; i < s.k.length; i++) { state.keepBuf[i] = s.k[i]/127; state.removeBuf[i] = s.r[i]/127; }
+      composite();
+    }
+    function resetEdits() { if (state.keepBuf) state.keepBuf.fill(0); if (state.removeBuf) state.removeBuf.fill(0); state.undo = []; }
+
+    let brushing = false, lastPt = null, brushRaf = 0;
+    function scheduleBrush() { if (brushRaf) return; brushRaf = requestAnimationFrame(() => { brushRaf = 0; composite(); }); }
+
+    stage.addEventListener('pointerdown', (e) => {
+      if (!state.brushOn || !state.done) return;
+      e.preventDefault(); stage.setPointerCapture(e.pointerId);
+      snapshotUndo(); brushing = true;
+      const p = evToImg(e); stampLine(p, p, brushMode()); lastPt = p; scheduleBrush();
+    });
+    stage.addEventListener('pointermove', (e) => {
+      if (!brushing) return;
+      const p = evToImg(e); stampLine(lastPt, p, brushMode()); lastPt = p; scheduleBrush();
+    });
+    const endBrush = () => { brushing = false; lastPt = null; };
+    window.addEventListener('pointerup', endBrush);
+    window.addEventListener('pointercancel', endBrush);
+
+    /* ============================================================
+       COMPOSITE — final alpha -> cut-out subject (+ sticker) -> stage
+       ============================================================ */
+    function composite() {
+      if (!state.done) return;
+      const { w, h } = state;
+      const base = state.baseRGB, gA = state.guidedAlpha, keep = state.keepBuf, rem = state.removeBuf;
+      const edgePct = +edge.value, hw = 0.42 - (edgePct/100)*0.38, lo = 0.5 - hw, hi = 0.5 + hw;
+
+      const out = new ImageData(w, h), od = out.data;
+      for (let i = 0; i < w*h; i++) {
+        let a = smoothstep(lo, hi, gA[i]);
+        a += keep[i] - rem[i];
+        a = clamp(a, 0, 1);
+        od[i*4] = base[i*4]; od[i*4+1] = base[i*4+1]; od[i*4+2] = base[i*4+2];
+        od[i*4+3] = (a * 255) | 0;
+      }
+      const kc = state.keyedCanvas; kc.width = w; kc.height = h;
+      kc.getContext('2d').putImageData(out, 0, 0);
+      composeSticker();
+    }
+    function smoothstep(lo, hi, x) { const t = clamp((x - lo) / (hi - lo), 0, 1); return t*t*(3 - 2*t); }
+
+    function makeSilhouette(srcCanvas, col) {
+      const c = document.createElement('canvas'); c.width = srcCanvas.width; c.height = srcCanvas.height;
+      const x = c.getContext('2d'); x.drawImage(srcCanvas, 0, 0);
+      x.globalCompositeOperation = 'source-in'; x.fillStyle = col; x.fillRect(0, 0, c.width, c.height);
+      return c;
+    }
+    function composeSticker() {
+      const kc = state.keyedCanvas, iw = kc.width, ih = kc.height;
+      const on = stickerOn(), T = on ? +thick.value : 0, pad = on ? T + 6 : 0;
+      const W = iw + pad*2, H = ih + pad*2;
+      stage.width = W; stage.height = H;
+      const ctx = stage.getContext('2d'); ctx.clearRect(0, 0, W, H);
+      if (on && T > 0) {
+        const sil = makeSilhouette(kc, color.value);
+        if (state.glow) { ctx.save(); ctx.shadowColor = color.value; ctx.shadowBlur = T*1.8; ctx.drawImage(sil, pad, pad); ctx.drawImage(sil, pad, pad); ctx.restore(); }
+        const N = clamp(Math.round(T*4), 32, 96);
+        for (let k = 0; k < N; k++) { const ang = (k/N)*Math.PI*2; ctx.drawImage(sil, pad + Math.cos(ang)*T, pad + Math.sin(ang)*T); }
+      }
+      ctx.drawImage(kc, pad, pad);
+    }
+
+    /* ============================================================
+       EXPORT — transparent PNG (lossless, with alpha)
+       ============================================================ */
+    function download() {
+      if (!state.done) return;
+      stage.toBlob((blob) => {
+        if (!blob) return;
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+        a.download = stickerOn() ? 'kivagott-matrica.png' : 'kivagott.png';
+        document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      }, 'image/png');
+    }
+
+    /* ---------- helpers ---------- */
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, (c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function setStatus(m){ statusEl.textContent = m; }
+    function setRunLabel(){ runBtn.textContent = mpReady ? 'Fast mode (people)' : 'Loading fast model…'; }
+    function showProg(indet, label){ progWrap.classList.remove('is-hidden'); progLabel.textContent = label || ''; progFill.classList.toggle('is-indet', !!indet); if (!indet) progFill.style.width = '0%'; }
+    function setProg(pct){ progFill.classList.remove('is-indet'); progFill.style.width = clamp(pct,0,100) + '%'; }
+    function hideProg(){ progWrap.classList.add('is-hidden'); progFill.classList.remove('is-indet'); progFill.style.width = '0%'; }
+    function setBusy(on, label){
+      const dis = on || !state.imgData;
+      runBtn.disabled = dis || !mpReady; runHQBtn.disabled = dis;
+      if (on) showProg(true, label || 'Processing…'); else hideProg();
+      runBtn.textContent = on ? 'Processing…' : (mpReady ? 'Fast mode (people)' : 'Loading fast model…');
+    }
+    function syncSwatch(){ const v = color.value.toLowerCase(); [...swatches.children].forEach(b => b.classList.toggle('is-active', b.dataset.c.toLowerCase() === v)); }
+    function setToggle(btn, on){ btn.classList.toggle('is-active', on); btn.setAttribute('aria-pressed', on ? 'true':'false'); }
+
+    /* ---------- events ---------- */
+    file.addEventListener('change', (e) => loadImage(e.target.files[0]));
+    ['dragenter','dragover'].forEach((ev)=>dz.addEventListener(ev,(e)=>{e.preventDefault();dz.classList.add('is-drag');}));
+    ['dragleave','dragend','drop'].forEach((ev)=>dz.addEventListener(ev,(e)=>{e.preventDefault();dz.classList.remove('is-drag');}));
+    dz.addEventListener('drop',(e)=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) loadImage(f);});
+
+    runBtn.addEventListener('click', runFast);
+    runHQBtn.addEventListener('click', runRMBG);
+
+    autoRefineBtn.addEventListener('click', () => {
+      const on = !autoRefineOn(); setToggle(autoRefineBtn, on);
+      autoRefineBtn.textContent = 'Auto edge refinement (guided + despill): ' + (on ? 'ON' : 'OFF');
+      if (state.done) { refine(); composite(); }
+    });
+    edge.addEventListener('input', () => { edgeVal.textContent = edge.value; if (state.done) composite(); });
+
+    brushToggle.addEventListener('click', () => {
+      state.brushOn = !state.brushOn; setToggle(brushToggle, state.brushOn);
+      brushToggle.textContent = 'Brush: ' + (state.brushOn ? 'ON' : 'OFF');
+      brushPanel.classList.toggle('is-hidden', !state.brushOn);
+      stage.classList.toggle('brush-on', state.brushOn);
+    });
+    [...brushModeSeg.children].forEach((b)=>b.addEventListener('click', ()=>{ [...brushModeSeg.children].forEach(x=>x.classList.toggle('is-active', x===b)); }));
+    brushSize.addEventListener('input', () => { brushVal.textContent = brushSize.value + ' px'; });
+    undoBtn.addEventListener('click', doUndo);
+    clearBrushBtn.addEventListener('click', () => { resetEdits(); if (state.done) composite(); });
+
+    stickerBtn.addEventListener('click', () => {
+      const on = !stickerOn(); setToggle(stickerBtn, on);
+      stickerBtn.textContent = 'Add border: ' + (on ? 'ON' : 'OFF');
+      stickerPanel.classList.toggle('is-hidden', !on);
+      composite();
+    });
+    thick.addEventListener('input', () => { thickVal.textContent = thick.value + ' px'; if (state.done) composeSticker(); });
+    color.addEventListener('input', () => { syncSwatch(); if (state.done) composeSticker(); });
+    [...swatches.children].forEach((b) => b.addEventListener('click', () => { color.value = b.dataset.c; syncSwatch(); if (state.done) composeSticker(); }));
+    glowBtn.addEventListener('click', () => { state.glow = !state.glow; setToggle(glowBtn, state.glow); glowBtn.textContent = 'Neon glow: ' + (state.glow ? 'ON' : 'OFF'); if (state.done) composeSticker(); });
+
+    dlBtn.addEventListener('click', download);
+
+    window.addEventListener('paste', (e) => { const items = e.clipboardData && e.clipboardData.items; if (!items) return; for (const it of items) if (it.type.startsWith('image/')) { loadImage(it.getAsFile()); break; } });
+
+    // startup: warm up the fast model (MediaPipe); HQ loads only on demand
+    loadMediaPipe().then(initMediaPipe).catch((e) => {
+      modelState.textContent = 'AI LOAD FAILED';
+      setStatus('The MediaPipe AI did not load from the CDN (' + e.message + ') — check your network and refresh. HQ mode can still be started separately.');
+      runHQBtn.disabled = !state.imgData;
+    });
+  })();
+  </script>
+  <!-- ============================================================
+       BUYMEACOFFEE — official floating widget, before the closing body tag.
+       Colour matches the shared.css orange neon: data-color #FF5A1F.
+       data-id = the BMC username: buymeacoffee.com/smartcreatorteam
+       ============================================================ -->
+  <script
+    data-name="BMC-Widget"
+    data-cfasync="false"
+    src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js"
+    data-id="smartcreatorteam"
+    data-description="Support SmartCreator Tools!"
+    data-message="If this tool helped, treat me to a coffee ☕"
+    data-color="#FF5A1F"
+    data-position="Right"
+    data-x_margin="18"
+    data-y_margin="18">
+  </script>
+
+</body>
+</html>

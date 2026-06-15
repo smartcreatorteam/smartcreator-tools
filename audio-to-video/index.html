@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Audio to Video (MP3 to MP4) for Shorts | SmartCreator Tools</title>
+  <meta name="description" content="Turn an MP3/WAV into a finished MP4 for TikTok, Reels and Shorts — one audio file plus a background image. Encoded in your browser with ffmpeg.wasm. No upload, no account." />
+
+  <!-- SHARED DESIGN. This is a subpage, so ../ is required! -->
+  <link rel="stylesheet" href="../shared.css" />
+
+  <meta name="keywords" content="audio to video, mp3 to mp4, podcast to video, audio clip to video, shorts maker" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://smartcreator.tools/audio-to-video/" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#0a0a0b" />
+  <meta name="color-scheme" content="dark" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <meta property="og:site_name" content="SmartCreator Tools" />
+  <meta property="og:title" content="Audio Shorts" />
+  <meta property="og:description" content="Turn an MP3/WAV into a finished MP4 for TikTok, Reels and Shorts — one audio file plus a background image. Encoded in your browser with ffmpeg.wasm. No upload, no account." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://smartcreator.tools/audio-to-video/" />
+  <meta property="og:image" content="https://smartcreator.tools/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Audio Shorts" />
+  <meta name="twitter:description" content="Turn an MP3/WAV into a finished MP4 for TikTok, Reels and Shorts — one audio file plus a background image. Encoded in your browser with ffmpeg.wasm. No upload, no account." />
+  <meta name="twitter:image" content="https://smartcreator.tools/og-image.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "Audio Shorts",
+        "url": "https://smartcreator.tools/audio-to-video/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any (modern web browser)",
+        "browserRequirements": "Requires JavaScript and a modern browser",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "isAccessibleForFree": true,
+        "description": "Turn an MP3/WAV into a finished MP4 for TikTok, Reels and Shorts — one audio file plus a background image. Encoded in your browser with ffmpeg.wasm. No upload, no account.",
+        "publisher": { "@type": "Organization", "name": "SmartCreator Tools", "url": "https://smartcreator.tools/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "SmartCreator Tools", "item": "https://smartcreator.tools/" },
+          { "@type": "ListItem", "position": 2, "name": "Audio Shorts", "item": "https://smartcreator.tools/audio-to-video/" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    /* ===== background gradient picker ===== */
+    .grads{ display:grid; grid-template-columns:repeat(4,1fr); gap:10px; }
+    .grad{ aspect-ratio:16/10; border-radius:9px; border:none; padding:0; cursor:pointer; transition:transform .12s var(--ease); }
+    .grad:hover{ transform:scale(1.06); }
+    .grad.is-active{ outline:2px solid var(--ink); outline-offset:2px; }
+
+    /* ===== format button row ===== */
+    .seg{ display:flex; gap:8px; flex-wrap:wrap; }
+    .seg .btn{ flex:1 1 auto; }
+    .seg .btn.is-active{ background:var(--flame); color:var(--flame-deep); border-color:var(--flame); font-weight:700; }
+
+    /* ===== compact logo dropzone ===== */
+    .img-dz{ padding:18px !important; }
+    .logo-row{ display:flex; align-items:center; gap:12px; }
+    .logo-thumb{ width:44px; height:44px; border-radius:8px; object-fit:cover; border:1px solid var(--line); }
+    .icon-btn{ width:30px; height:30px; border-radius:var(--r-sm); flex:0 0 auto; background:var(--panel-hi); border:1px solid var(--line); color:var(--ink-dim); cursor:pointer; font-size:1rem; line-height:1; }
+    .icon-btn:hover{ color:var(--ink); border-color:#3a3a44; }
+
+    /* ===== preview / result frame ===== */
+    .frame{ max-width:100%; max-height:min(52vh,440px); width:auto; height:auto; border-radius:12px; box-shadow:0 12px 44px rgba(0,0,0,.55); display:block; }
+    .frame-wrap{ display:flex; justify-content:center; width:100%; }
+    .out-wrap{ display:flex; flex-direction:column; align-items:center; gap:16px; width:100%; }
+
+    /* ===== folyamat ===== */
+    .status-block{ width:100%; }
+    .progress.indet{ position:relative; }
+    .progress.indet .progress__fill{ width:42% !important; animation:indet 1.15s var(--ease) infinite; }
+    @keyframes indet{ 0%{ transform:translateX(-120%);} 100%{ transform:translateX(320%);} }
+
+    .is-hidden{ display:none !important; }
+  
+    /* BuyMeACoffee footer button — sits on .btn with a custom yellow accent */
+    .btn-bmc{ border-color:#FFDD00; background:rgba(255,221,0,0.05); color:#FFDD00; }
+    .btn-bmc:hover{ border-color:#FFDD00; background:rgba(255,221,0,0.12); box-shadow:0 0 22px rgba(255,221,0,0.25); }
+  </style>
+</head>
+<body>
+
+  <!-- ============ RACK-RAIL HEADER ============ -->
+  <header class="rail">
+    <a class="rail__brand" href="../"><span class="mk" aria-hidden="true"></span> ← SmartCreator·Tools</a>
+    <span class="rail__status"><span class="dot"><span class="led is-on" aria-hidden="true"></span> LOCAL</span></span>
+  </header>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <main id="main" class="section wrap">
+    <p class="label"><span class="idx">[01]</span> · AUDIO</p>
+    <h1 class="h2" style="margin:10px 0 10px;">Audio Shorts</h1>
+    <p class="lead" style="margin-bottom:26px;">
+      One audio file + one background → a finished <span class="mono">.mp4</span> that TikTok and Shorts
+      accept. For podcast clips, audio quotes, music snippets. Everything is encoded in your browser.
+    </p>
+
+          <p class="assure" aria-label="Privacy guarantees">
+        <span><b>✓</b> No uploads</span>
+        <span><b>✓</b> No account</span>
+        <span><b>✓</b> Runs locally</span>
+        <span><b>✓</b> Private by design</span>
+      </p>
+
+      <div class="tool-grid tool-grid--split">
+
+      <!-- BAL: bemenetek -->
+      <div class="panel stack">
+
+        <div class="field">
+          <span class="field__label">Audio file</span>
+          <label class="dropzone" id="audioDz">
+            <input type="file" id="audioFile" accept="audio/*" />
+            <div class="dropzone__hint" id="audioHint">
+              <b>Drop your audio here</b>, or click<br />
+              <span class="faint">MP3 / WAV / M4A / OGG</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="field">
+          <span class="field__label">Format</span>
+          <div class="seg" id="formatSeg">
+            <button class="btn is-active" type="button" data-fmt="9-16">9:16</button>
+            <button class="btn" type="button" data-fmt="1-1">1:1</button>
+            <button class="btn" type="button" data-fmt="16-9">16:9</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field__label">Background — pick a gradient…</span>
+          <div class="grads" id="grads"></div>
+        </div>
+
+        <div class="field">
+          <span class="field__label">…or upload your own image</span>
+          <label class="dropzone img-dz" id="imgDz">
+            <input type="file" id="imgFile" accept="image/*" />
+            <div class="dropzone__hint" id="imgHint">
+              <b>Drop an image here</b> as the background<br />
+              <span class="faint">the tool fits it to your frame size</span>
+            </div>
+          </label>
+        </div>
+
+      </div>
+
+      <!-- RIGHT: preview / encoding / result -->
+      <div class="preview">
+        <div class="out-wrap">
+
+          <!-- background preview -->
+          <div id="stageWrap" class="frame-wrap">
+            <canvas id="stage" class="frame"></canvas>
+          </div>
+          <!-- result video -->
+          <div id="resultWrap" class="frame-wrap is-hidden">
+            <video id="result" class="frame" controls playsinline></video>
+          </div>
+
+          <div class="status-block">
+            <div class="progress-label"><span id="phase">Upload an audio file</span><span id="pct"></span></div>
+            <div class="progress" id="progress"><div class="progress__fill" id="bar" style="width:0%"></div></div>
+            <div class="log" id="log" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="btn-row" style="justify-content:center;">
+            <button class="btn btn-flame" id="encode" type="button" disabled>Create video</button>
+            <button class="btn is-hidden" id="dl" type="button">Download MP4</button>
+            <button class="btn is-hidden" id="again" type="button">New video</button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap" style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+      <span>Audio Shorts — the encoding happens on your own device, nothing is uploaded.</span>
+      <a class="btn btn-bmc" href="https://buymeacoffee.com/smartcreatorteam"
+         target="_blank" rel="noopener" aria-label="Support the project with a coffee on BuyMeACoffee">
+        ☕ Buy me a coffee
+      </a>
+
+            <nav class="foot__nav" aria-label="Legal links">
+        <a class="foot__link" href="../privacy.html">Privacy</a><span class="foot__sep">·</span>
+        <a class="foot__link" href="../terms.html">Terms</a>
+      </nav>
+      <span class="faint">© 2026 · smartcreator.tools</span>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       ffmpeg.wasm v0.12 (UMD, single-thread). The global: window.FFmpegWASM = { FFmpeg }
+       (We do NOT load @ffmpeg/util — its browser-global build is broken; toBlobURL
+        and fetchFile are inlined in the script.)
+       ------------------------------------------------------------
+       IMPORTANT: this loads from the SAME ORIGIN (vendor/). So the internal v0.12 worker is
+       a same-origin CLASSIC worker, where importScripts works
+       (the browser would block the worker from a cross-origin CDN).
+       814.ffmpeg.js loads automatically from NEXT TO ffmpeg.js -> do not move it. -->
+  <script src="../vendor/ffmpeg.js"></script>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ============================================================
+       LOADING — single-thread core.
+       ------------------------------------------------------------
+       • Single-thread -> NO COOP/COEP needed -> works on GitHub Pages too.
+       • ffmpeg.js + 814.ffmpeg.js load from vendor/ (SAME origin),
+         so the internal worker is a CLASSIC worker (importScripts works).
+         THAT IS WHY we do not set classWorkerURL — it would create a module worker,
+         in which importScripts would fail (exactly the earlier bug).
+       • The large core is fetched from the CDN as a blob — this works fine,
+         since it is just data the worker loads via importScripts.
+       ------------------------------------------------------------
+       FOR FULL OFFLINE use: also place the two core files in vendor/
+         (@ffmpeg/core@0.12.10/dist/umd/ffmpeg-core.js + .wasm), and set
+         CORE_BASE='../vendor'. Then nothing comes from the network.
+       ============================================================ */
+    const CORE_BASE = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
+
+    /* ---------- formats and gradients ---------- */
+    const FORMATS = {
+      '9-16': { w:1080, h:1920 },   // TikTok / Shorts / Reels
+      '1-1':  { w:1080, h:1080 },   // square
+      '16-9': { w:1920, h:1080 },   // YouTube
+    };
+    const GRADIENTS = [
+      ['#FF5A1F','#FF2D7E'], ['#0EA5E9','#2563EB'], ['#8B5CF6','#EC4899'], ['#F97316','#7C3AED'],
+      ['#10B981','#0D9488'], ['#1E293B','#0a0a0b'], ['#FB7185','#BE123C'], ['#3F3F46','#0a0a0b'],
+    ];
+
+    const state = { audio:null, bgMode:'gradient', gradIndex:0, image:null, resultUrl:null, resultBlob:null };
+
+    /* ---------- DOM ---------- */
+    const $ = (id) => document.getElementById(id);
+    const audioDz=$('audioDz'), audioFile=$('audioFile'), audioHint=$('audioHint');
+    const formatSeg=$('formatSeg'), gradsEl=$('grads');
+    const imgDz=$('imgDz'), imgFile=$('imgFile'), imgHint=$('imgHint');
+    const stageWrap=$('stageWrap'), stage=$('stage'), resultWrap=$('resultWrap'), resultVideo=$('result');
+    const phaseEl=$('phase'), pctEl=$('pct'), progressEl=$('progress'), barEl=$('bar'), logEl=$('log');
+    const encodeBtn=$('encode'), dlBtn=$('dl'), againBtn=$('again');
+
+    const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+    const fmt = () => FORMATS[[...formatSeg.children].find(b=>b.classList.contains('is-active')).dataset.fmt];
+
+    /* Library loaded? */
+    if (typeof FFmpegWASM === 'undefined') {
+      setPhase('ffmpeg.wasm did not load. Refresh, or check the ../vendor/ffmpeg.js path.');
+      phaseEl.style.color = '#ffb38a';
+      return;
+    }
+    const { FFmpeg } = FFmpegWASM;
+
+    /* toBlobURL + fetchFile INLINED (@ffmpeg/util is broken as a browser global:
+       "exports is not defined") — these two functions are only a few lines anyway. */
+    async function toBlobURL(url, mimeType) {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('download failed (' + r.status + '): ' + url);
+      return URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: mimeType }));
+    }
+    async function fetchFile(input) {
+      if (input instanceof Blob) return new Uint8Array(await input.arrayBuffer());
+      const r = await fetch(input);
+      return new Uint8Array(await r.arrayBuffer());
+    }
+
+    /* Gradiens-gombok */
+    GRADIENTS.forEach(([a,b], i) => {
+      const btn = document.createElement('button');
+      btn.type = 'button'; btn.className = 'grad' + (i===0?' is-active':'');
+      btn.style.background = `linear-gradient(135deg, ${a}, ${b})`;
+      btn.addEventListener('click', () => {
+        state.gradIndex = i; state.bgMode = 'gradient';
+        [...gradsEl.children].forEach((el,k)=>el.classList.toggle('is-active', k===i));
+        composeBackground();
+      });
+      gradsEl.appendChild(btn);
+    });
+
+    /* ============================================================
+       COMPOSE THE BACKGROUND onto the stage (at full resolution)
+       -> this becomes the video still frame and the live preview.
+       ============================================================ */
+    function composeBackground() {
+      const { w, h } = fmt();
+      stage.width = w; stage.height = h;       // even dimensions -> yuv420p is fine
+      const ctx = stage.getContext('2d');
+      ctx.clearRect(0,0,w,h);
+
+      if (state.bgMode === 'image' && state.image) {
+        // "cover" fill
+        const img = state.image;
+        const iw = img.naturalWidth||img.width, ih = img.naturalHeight||img.height;
+        const s = Math.max(w/iw, h/ih);
+        const dw = iw*s, dh = ih*s;
+        ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, (w-dw)/2, (h-dh)/2, dw, dh);
+      } else {
+        const [from,to] = GRADIENTS[state.gradIndex];
+        const g = ctx.createLinearGradient(0,0,w,h);
+        g.addColorStop(0,from); g.addColorStop(1,to);
+        ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+      }
+    }
+
+    /* ============================================================
+       FFMPEG LOADING (lazy, once)
+       ============================================================ */
+    let _ff = null, _loading = null;
+    function getFFmpeg() {
+      if (_ff) return Promise.resolve(_ff);
+      if (_loading) return _loading;
+      _loading = (async () => {
+        setPhase('Loading engine… (~30 MB on first run)'); setIndet(true);
+        const ff = new FFmpeg();
+        ff.on('log', ({ message }) => appendLog(message));
+        ff.on('progress', ({ progress }) => setProgress(clamp(progress, 0, 1)));
+        try {
+          await ff.load({
+            coreURL: await toBlobURL(`${CORE_BASE}/ffmpeg-core.js`, 'text/javascript'),
+            wasmURL: await toBlobURL(`${CORE_BASE}/ffmpeg-core.wasm`, 'application/wasm'),
+          });
+        } catch (e) {
+          _loading = null;
+          throw new Error('the engine did not load (possible cross-origin worker issue — see self-host in the source)');
+        }
+        _ff = ff;
+        return ff;
+      })();
+      return _loading;
+    }
+
+    /* ============================================================
+       ENCODING — background to MEMFS, audio to WORKERFS, output to MEMFS
+       ============================================================ */
+    async function encode() {
+      if (!state.audio) return;
+      setBusy(true); resetOutput();
+      try {
+        const ff = await getFFmpeg();
+
+        // 1) background -> JPEG into the memory FS (small, copyable)
+        composeBackground();
+        const coverBlob = await new Promise((r) => stage.toBlob(r, 'image/jpeg', 0.9));
+        await ff.writeFile('cover.jpg', await fetchFile(coverBlob));
+
+        // 2) audio mounted on WORKERFS (does NOT eat memory: lazy read)
+        const MOUNT = '/in';
+        try { await ff.createDir(MOUNT); } catch (_) {}
+        await ff.mount('WORKERFS', { files: [state.audio] }, MOUNT);
+        const audioPath = `${MOUNT}/${state.audio.name}`;
+
+        // 3) encoding (command validated with native ffmpeg: h264/yuv420p + aac)
+        setPhase('Encoding…'); setProgress(0);
+        await ff.exec([
+          '-loop', '1', '-i', 'cover.jpg',
+          '-i', audioPath,
+          '-c:v', 'libx264', '-preset', 'veryfast', '-tune', 'stillimage',
+          '-crf', '23', '-pix_fmt', 'yuv420p',
+          '-c:a', 'aac', '-b:a', '128k',
+          '-shortest', '-movflags', '+faststart',
+          'output.mp4',
+        ]);
+
+        // 4) read the result + display
+        const data = await ff.readFile('output.mp4');
+        const blob = new Blob([data.buffer], { type: 'video/mp4' });
+        showResult(blob);
+
+        // 5) cleanup
+        try { await ff.unmount(MOUNT); } catch (_) {}
+        try { await ff.deleteDir(MOUNT); } catch (_) {}
+        try { await ff.deleteFile('cover.jpg'); } catch (_) {}
+        try { await ff.deleteFile('output.mp4'); } catch (_) {}
+      } catch (err) {
+        console.error(err);
+        setPhase('Error: ' + (err && err.message ? err.message : err));
+        phaseEl.style.color = '#ffb38a';
+        setIndet(false); barEl.style.width = '0%';
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    /* ============================================================
+       RESULT + DOWNLOAD
+       ============================================================ */
+    function showResult(blob) {
+      if (state.resultUrl) URL.revokeObjectURL(state.resultUrl);
+      const url = URL.createObjectURL(blob);
+      state.resultUrl = url; state.resultBlob = blob;
+      resultVideo.src = url;
+      stageWrap.classList.add('is-hidden');
+      resultWrap.classList.remove('is-hidden');
+      dlBtn.classList.remove('is-hidden');
+      againBtn.classList.remove('is-hidden');
+      encodeBtn.classList.add('is-hidden');
+      setIndet(false); barEl.style.width = '100%';
+      setPhase('Done! ' + formatBytes(blob.size)); pctEl.textContent = '';
+    }
+    function download() {
+      if (!state.resultBlob) return;
+      const a = document.createElement('a');
+      a.href = state.resultUrl; a.download = 'audio-short.mp4';
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    function againNew() {
+      resultWrap.classList.add('is-hidden');
+      stageWrap.classList.remove('is-hidden');
+      dlBtn.classList.add('is-hidden');
+      againBtn.classList.add('is-hidden');
+      encodeBtn.classList.remove('is-hidden');
+      barEl.style.width = '0%'; pctEl.textContent = '';
+      setPhase('Ready to encode'); phaseEl.style.color = '';
+      composeBackground();
+    }
+    function resetOutput() {
+      phaseEl.style.color = ''; logEl.textContent = ''; logLines.length = 0;
+    }
+
+    /* ============================================================
+       LOADING AUDIO + IMAGE
+       ============================================================ */
+    function loadAudio(file) {
+      if (!file || !file.type.startsWith('audio/')) { setPhase('That is not an audio file — needs MP3, WAV, M4A or OGG.'); return; }
+      state.audio = file;
+      encodeBtn.disabled = false;
+      setPhase('Ready to encode'); phaseEl.style.color = '';
+      // read out the duration
+      const url = URL.createObjectURL(file);
+      const a = new Audio();
+      a.onloadedmetadata = () => {
+        audioHint.innerHTML = `<b>${escapeHtml(file.name)}</b><br /><span class="faint">${formatDuration(a.duration)} · ${formatBytes(file.size)}</span>`;
+        URL.revokeObjectURL(url);
+      };
+      a.onerror = () => { audioHint.innerHTML = `<b>${escapeHtml(file.name)}</b><br /><span class="faint">${formatBytes(file.size)}</span>`; URL.revokeObjectURL(url); };
+      a.src = url;
+    }
+
+    function loadImage(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        state.image = img; state.bgMode = 'image';
+        [...gradsEl.children].forEach((el) => el.classList.remove('is-active'));
+        imgHint.innerHTML =
+          `<div class="logo-row"><img class="logo-thumb" src="${img.src}" alt="" />
+             <span class="mono faint" style="font-size:.78rem;">Background image loaded</span>
+             <button class="icon-btn" id="imgRemove" type="button" title="Remove" style="margin-left:auto;">×</button></div>`;
+        document.getElementById('imgRemove').addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); removeImage(); });
+        composeBackground();
+      };
+      img.src = url;
+    }
+    function removeImage() {
+      state.image = null; state.bgMode = 'gradient';
+      imgFile.value = '';
+      gradsEl.children[state.gradIndex] && gradsEl.children[state.gradIndex].classList.add('is-active');
+      imgHint.innerHTML = `<b>Drop an image here</b> as the background<br /><span class="faint">the tool fits it to your frame size</span>`;
+      composeBackground();
+    }
+
+    /* ---------- state helpers ---------- */
+    const logLines = [];
+    function appendLog(msg) {
+      logLines.push(msg);
+      if (logLines.length > 60) logLines.shift();
+      logEl.textContent = logLines.join('\n');
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+    function setPhase(t) { phaseEl.textContent = t; }
+    function setIndet(on) { progressEl.classList.toggle('indet', on); }
+    function setProgress(p) { setIndet(false); const v = Math.round(p * 100); barEl.style.width = v + '%'; pctEl.textContent = v + '%'; }
+    function setBusy(on) {
+      encodeBtn.disabled = on || !state.audio;
+      encodeBtn.textContent = on ? 'Encoding…' : 'Create video';
+    }
+    function formatBytes(n) { if (n<1024) return n+' B'; if (n<1048576) return (n/1024).toFixed(0)+' KB'; return (n/1048576).toFixed(2)+' MB'; }
+    function formatDuration(s) { if (!isFinite(s)) return '—'; const m=Math.floor(s/60), x=Math.round(s%60); return m+':'+String(x).padStart(2,'0'); }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    /* ============================================================
+       EVENTS
+       ============================================================ */
+    audioFile.addEventListener('change', (e) => loadAudio(e.target.files[0]));
+    ['dragenter','dragover'].forEach((ev)=>audioDz.addEventListener(ev,(e)=>{e.preventDefault();audioDz.classList.add('is-drag');}));
+    ['dragleave','dragend','drop'].forEach((ev)=>audioDz.addEventListener(ev,(e)=>{e.preventDefault();audioDz.classList.remove('is-drag');}));
+    audioDz.addEventListener('drop',(e)=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) loadAudio(f);});
+
+    imgFile.addEventListener('change', (e) => loadImage(e.target.files[0]));
+    ['dragenter','dragover'].forEach((ev)=>imgDz.addEventListener(ev,(e)=>{e.preventDefault();imgDz.classList.add('is-drag');}));
+    ['dragleave','dragend','drop'].forEach((ev)=>imgDz.addEventListener(ev,(e)=>{e.preventDefault();imgDz.classList.remove('is-drag');}));
+    imgDz.addEventListener('drop',(e)=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) loadImage(f);});
+
+    [...formatSeg.children].forEach((b) => b.addEventListener('click', () => {
+      [...formatSeg.children].forEach((x) => x.classList.toggle('is-active', x === b));
+      composeBackground();
+    }));
+
+    encodeBtn.addEventListener('click', encode);
+    dlBtn.addEventListener('click', download);
+    againBtn.addEventListener('click', againNew);
+
+    /* Startup: draw the default background */
+    composeBackground();
+  })();
+  </script>
+  <!-- ============================================================
+       BUYMEACOFFEE — official floating widget, placed before the closing body tag.
+       The button colour matches the shared.css orange neon: data-color #FF5A1F.
+       data-id = the BMC username: buymeacoffee.com/smartcreatorteam
+       ============================================================ -->
+  <script
+    data-name="BMC-Widget"
+    data-cfasync="false"
+    src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js"
+    data-id="smartcreatorteam"
+    data-description="Support SmartCreator Tools!"
+    data-message="If this tool helped, treat me to a coffee ☕"
+    data-color="#FF5A1F"
+    data-position="Right"
+    data-x_margin="18"
+    data-y_margin="18">
+  </script>
+
+</body>
+</html>

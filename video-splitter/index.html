@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Free Video Splitter — Trim Clips, No Re-encoding | SmartCreator Tools</title>
+  <meta name="description" content="Cut a clip from a large video in seconds without re-encoding (stream copy). Even a 1 GB file trims instantly. Runs in your browser with ffmpeg.wasm — no upload, no account." />
+
+  <!-- SHARED DESIGN. This is a subpage, so ../ is required! -->
+  <link rel="stylesheet" href="../shared.css" />
+
+  <meta name="keywords" content="video splitter, trim video online, cut video, video cutter no re-encoding, browser video trimmer" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://smartcreator.tools/video-splitter/" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#0a0a0b" />
+  <meta name="color-scheme" content="dark" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <meta property="og:site_name" content="SmartCreator Tools" />
+  <meta property="og:title" content="CapSplit Video Splitter" />
+  <meta property="og:description" content="Cut a clip from a large video in seconds without re-encoding (stream copy). Even a 1 GB file trims instantly. Runs in your browser with ffmpeg.wasm — no upload, no account." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://smartcreator.tools/video-splitter/" />
+  <meta property="og:image" content="https://smartcreator.tools/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="CapSplit Video Splitter" />
+  <meta name="twitter:description" content="Cut a clip from a large video in seconds without re-encoding (stream copy). Even a 1 GB file trims instantly. Runs in your browser with ffmpeg.wasm — no upload, no account." />
+  <meta name="twitter:image" content="https://smartcreator.tools/og-image.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "CapSplit Video Splitter",
+        "url": "https://smartcreator.tools/video-splitter/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any (modern web browser)",
+        "browserRequirements": "Requires JavaScript and a modern browser",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "isAccessibleForFree": true,
+        "description": "Cut a clip from a large video in seconds without re-encoding (stream copy). Even a 1 GB file trims instantly. Runs in your browser with ffmpeg.wasm — no upload, no account.",
+        "publisher": { "@type": "Organization", "name": "SmartCreator Tools", "url": "https://smartcreator.tools/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "SmartCreator Tools", "item": "https://smartcreator.tools/" },
+          { "@type": "ListItem", "position": 2, "name": "CapSplit Video Splitter", "item": "https://smartcreator.tools/video-splitter/" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    .frame{ max-width:100%; max-height:min(48vh,400px); width:auto; height:auto; border-radius:12px; box-shadow:0 12px 44px rgba(0,0,0,.55); display:block; background:#000; }
+    .frame-wrap{ display:flex; justify-content:center; width:100%; }
+    .out-wrap{ display:flex; flex-direction:column; align-items:center; gap:16px; width:100%; }
+
+    .time-grid{ display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .clip-len{ font-family:var(--font-mono); font-size:.84rem; color:var(--ink-dim); margin-top:4px; }
+    .clip-len b{ color:var(--ink); }
+
+    .note{ font-family:var(--font-mono); font-size:.74rem; line-height:1.55; color:var(--ink-faint); border-left:2px solid var(--line); padding-left:12px; }
+
+    /* indeterminate bar (engine loading / index reading) */
+    .progress.indet .progress__fill{ width:42% !important; animation:indet 1.15s var(--ease) infinite; }
+    @keyframes indet{ 0%{ transform:translateX(-120%);} 100%{ transform:translateX(320%);} }
+
+    .is-hidden{ display:none !important; }
+
+    /* BuyMeACoffee footer button — sits on .btn with a custom yellow accent */
+    .btn-bmc{ border-color:#FFDD00; background:rgba(255,221,0,0.05); color:#FFDD00; }
+    .btn-bmc:hover{ border-color:#FFDD00; background:rgba(255,221,0,0.12); box-shadow:0 0 22px rgba(255,221,0,0.25); }
+  </style>
+</head>
+<body>
+
+  <header class="rail">
+    <a class="rail__brand" href="../"><span class="mk" aria-hidden="true"></span> ← SmartCreator·Tools</a>
+    <span class="rail__status"><span class="dot"><span class="led is-on" aria-hidden="true"></span> LOCAL</span></span>
+  </header>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <main id="main" class="section wrap">
+    <p class="label"><span class="idx">[V·02]</span> · VIDEO</p>
+    <h1 class="h2" style="margin:10px 0 10px;">CapSplit</h1>
+    <p class="lead" style="margin-bottom:26px;">
+      Cuts a clip out of a large video <b style="color:var(--ink)">without re-encoding</b> (stream copy),
+      so even a 1 GB file can be cut in seconds. Everything in your browser.
+    </p>
+
+          <p class="assure" aria-label="Privacy guarantees">
+        <span><b>✓</b> No uploads</span>
+        <span><b>✓</b> No account</span>
+        <span><b>✓</b> Runs locally</span>
+        <span><b>✓</b> Private by design</span>
+      </p>
+
+      <div class="tool-grid tool-grid--split">
+
+      <!-- LEFT: input + trim points -->
+      <div class="panel stack">
+
+        <div class="field">
+          <span class="field__label">Video</span>
+          <label class="dropzone" id="videoDz">
+            <input type="file" id="videoFile" accept="video/*" />
+            <div class="dropzone__hint" id="videoHint">
+              <b>Drop your video here</b>, or click<br />
+              <span class="faint">MP4 / MOV (h264 + aac) · up to 1 GB</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="field is-hidden" id="trimBlock">
+          <span class="field__label">Trim points</span>
+          <div class="time-grid">
+            <div>
+              <input class="input" id="startField" value="0:00" inputmode="decimal" />
+              <button class="btn" id="setStart" type="button" style="margin-top:8px; width:100%;">Start = playhead</button>
+            </div>
+            <div>
+              <input class="input" id="endField" value="0:00" inputmode="decimal" />
+              <button class="btn" id="setEnd" type="button" style="margin-top:8px; width:100%;">End = playhead</button>
+            </div>
+          </div>
+          <div class="clip-len" style="margin-top:14px;">Clip length: <b id="clipLen">0:00</b></div>
+        </div>
+
+        <div class="note is-hidden" id="kfNote">
+          The cut snaps to the nearest <b>keyframe</b>, so there may be a few tenths of difference —
+          that is the price of the lightning-fast, re-encode-free cut. Audio and video quality
+          stay unchanged (no re-compression).
+        </div>
+
+      </div>
+
+      <!-- RIGHT: video + cut + result -->
+      <div class="preview">
+        <div class="out-wrap">
+
+          <!-- source video (scrub to find trim points) -->
+          <div id="srcWrap" class="frame-wrap is-hidden">
+            <video id="srcVideo" class="frame" controls playsinline></video>
+          </div>
+          <!-- result clip -->
+          <div id="resultWrap" class="frame-wrap is-hidden">
+            <video id="result" class="frame" controls playsinline></video>
+          </div>
+          <div id="emptyHint" class="faint mono" style="text-align:center; padding:40px 0;">The video preview appears here</div>
+
+          <div class="status-block" style="width:100%;">
+            <div class="progress-label"><span id="phase">Upload a video</span><span id="pct"></span></div>
+            <div class="progress" id="progress"><div class="progress__fill" id="bar" style="width:0%"></div></div>
+            <div class="log" id="log" style="margin-top:10px;"></div>
+          </div>
+
+          <div class="btn-row" style="justify-content:center;">
+            <button class="btn btn-flame" id="cut" type="button" disabled>Cut (stream copy)</button>
+            <button class="btn is-hidden" id="dl" type="button">Download MP4</button>
+            <button class="btn is-hidden" id="again" type="button">New cut</button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ============ FOOTER (+ BuyMeACoffee button) ============ -->
+  <footer class="foot">
+    <div class="wrap" style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+      <span>CapSplit — the cut happens on your own device, nothing is uploaded.</span>
+
+      <a class="btn btn-bmc" href="https://buymeacoffee.com/smartcreatorteam"
+         target="_blank" rel="noopener" aria-label="Support the project with a coffee on BuyMeACoffee">
+        ☕ Buy me a coffee
+      </a>
+
+            <nav class="foot__nav" aria-label="Legal links">
+        <a class="foot__link" href="../privacy.html">Privacy</a><span class="foot__sep">·</span>
+        <a class="foot__link" href="../terms.html">Terms</a>
+      </nav>
+      <span class="faint">© 2026 · smartcreator.tools</span>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       ffmpeg.wasm v0.12 — from the SAME ORIGIN (../vendor/), so the internal
+       worker is a CLASSIC worker (so importScripts works).
+       814.ffmpeg.js loads automatically from next to ffmpeg.js -> do
+       not move it. (We do NOT load @ffmpeg/util — the browser build is broken;
+       toBlobURL is inlined locally.)
+       ============================================================ -->
+  <script src="../vendor/ffmpeg.js"></script>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ============================================================
+       ENGINE — SINGLE-THREAD core (a strict project constraint).
+       • Single-thread -> no SharedArrayBuffer needed -> no
+         COOP/COEP headers required -> it runs on GitHub Pages too. The multi-thread
+         (core-mt) cannot even load there, so it is FORBIDDEN.
+       • ffmpeg.js + 814.ffmpeg.js load from ../vendor/ (SAME origin)
+         -> CLASSIC worker -> importScripts works. THAT IS WHY there is no
+         classWorkerURL (it would create a module worker, in which it would fail).
+       • The large WASM core is fetched from the CDN as a blob (just data, the
+         worker loads it).
+
+       PRODUCTION / FULL OFFLINE USE:
+         Also place the two core files in the ../vendor/ folder:
+           ../vendor/ffmpeg-core.js
+           ../vendor/ffmpeg-core.wasm
+         then change:  const CORE_BASE = '../vendor';
+         Then nothing comes from the network, and external dependencies are $0.
+       ============================================================ */
+    const CORE_BASE = 'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.10/dist/umd';
+
+    const $ = (id) => document.getElementById(id);
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    const videoDz=$('videoDz'), videoFile=$('videoFile'), videoHint=$('videoHint');
+    const trimBlock=$('trimBlock'), kfNote=$('kfNote');
+    const startField=$('startField'), endField=$('endField'), setStart=$('setStart'), setEnd=$('setEnd'), clipLen=$('clipLen');
+    const srcWrap=$('srcWrap'), srcVideo=$('srcVideo'), resultWrap=$('resultWrap'), resultVideo=$('result'), emptyHint=$('emptyHint');
+    const phaseEl=$('phase'), pctEl=$('pct'), progressEl=$('progress'), barEl=$('bar'), logEl=$('log');
+    const cutBtn=$('cut'), dlBtn=$('dl'), againBtn=$('again');
+
+    const state = { file:null, url:null, duration:0, start:0, end:0, resultUrl:null, resultBlob:null };
+
+    // the vendor build exposes the FFmpegWASM global; if missing, bail out early
+    if (typeof FFmpegWASM === 'undefined') {
+      setPhase('ffmpeg.wasm did not load. Refresh, or check the ../vendor/ffmpeg.js path.');
+      phaseEl.style.color = '#ffb38a';
+      return;
+    }
+    const { FFmpeg } = FFmpegWASM;
+
+    /* toBlobURL INLINED (@ffmpeg/util is broken as a browser global).
+       Downloads a URL and returns a same-origin blob: URL from it. */
+    async function toBlobURL(url, mimeType) {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('download failed (' + r.status + '): ' + url);
+      return URL.createObjectURL(new Blob([await r.arrayBuffer()], { type: mimeType }));
+    }
+
+    /* ============================================================
+       VIDEO LOADING — only metadata is needed for the preview/times,
+       we do NOT read the file itself into memory (see WORKERFS below).
+       ============================================================ */
+    function loadVideo(file) {
+      if (!file || !file.type.startsWith('video/')) { setPhase('That is not a video file — needs MP4 or MOV.'); return; }
+      if (state.url) URL.revokeObjectURL(state.url);
+      state.file = file;
+      state.url = URL.createObjectURL(file);
+      srcVideo.src = state.url;
+      srcVideo.onloadedmetadata = () => {
+        state.duration = srcVideo.duration;
+        state.start = 0;
+        state.end = state.duration;
+        startField.value = formatTime(0);
+        endField.value = formatTime(state.duration);
+        updateClipLen();
+        videoHint.innerHTML = `<b>${escapeHtml(file.name)}</b><br /><span class="faint">${formatTime(state.duration)} · ${formatBytes(file.size)}</span>`;
+        trimBlock.classList.remove('is-hidden');
+        kfNote.classList.remove('is-hidden');
+        emptyHint.classList.add('is-hidden');
+        srcWrap.classList.remove('is-hidden');
+        resultWrap.classList.add('is-hidden');
+        cutBtn.disabled = false;
+        setPhase('Find the trim points on the video'); phaseEl.style.color = '';
+      };
+    }
+
+    /* ============================================================
+       TRIM POINTS (stored in seconds; the field accepts mm:ss OR seconds)
+       ============================================================ */
+    function parseTime(str) {
+      str = String(str).trim();
+      if (str.includes(':')) {
+        const parts = str.split(':').map(Number);
+        if (parts.some(isNaN)) return null;
+        return parts.reduce((acc, v) => acc * 60 + v, 0);   // mm:ss or hh:mm:ss
+      }
+      const n = parseFloat(str);
+      return isNaN(n) ? null : n;
+    }
+    function commitTimes() {
+      let s = parseTime(startField.value), e = parseTime(endField.value);
+      if (s == null) s = state.start;
+      if (e == null) e = state.end;
+      s = clamp(s, 0, state.duration);
+      e = clamp(e, 0, state.duration);
+      if (e <= s) e = Math.min(state.duration, s + 0.1);     // end > start
+      state.start = s; state.end = e;
+      startField.value = formatTime(s);
+      endField.value = formatTime(e);
+      updateClipLen();
+    }
+    function updateClipLen() {
+      clipLen.textContent = formatTime(Math.max(0, state.end - state.start));
+    }
+
+    /* ============================================================
+       LAZY ENGINE LOADING — only on the first cut, once.
+       ============================================================ */
+    let _ff = null, _loading = null;
+    function getFFmpeg() {
+      if (_ff) return Promise.resolve(_ff);
+      if (_loading) return _loading;
+      _loading = (async () => {
+        setPhase('Loading engine… (~30 MB on first run)'); setIndet(true);
+        const ff = new FFmpeg();
+        ff.on('log', ({ message }) => appendLog(message));
+        ff.on('progress', ({ progress }) => setProgress(clamp(progress, 0, 1)));
+        try {
+          await ff.load({
+            coreURL: await toBlobURL(`${CORE_BASE}/ffmpeg-core.js`, 'text/javascript'),
+            wasmURL: await toBlobURL(`${CORE_BASE}/ffmpeg-core.wasm`, 'application/wasm'),
+            // NO classWorkerURL/workerURL -> single-thread, classic worker
+          });
+        } catch (e) { _loading = null; throw new Error('the engine did not load (see self-host in the source)'); }
+        _ff = ff; return ff;
+      })();
+      return _loading;
+    }
+
+    /* ============================================================
+       CUT — STREAM COPY (-c copy), WORKERFS for the input
+       ------------------------------------------------------------
+       • WORKERFS: we mount the large video READ-ONLY and *lazily* —
+         we do NOT copy the whole file into WASM memory. So the stream copy
+         reads only the index + the requested segment, even for a 1 GB file.
+       • -c copy: no video or audio re-encoding -> the cut takes ~2 s.
+       • -ss/-to: the in/out times; -avoid_negative_ts for clean playback.
+       ============================================================ */
+    async function cut() {
+      if (!state.file) return;
+      commitTimes();
+      setBusy(true); resetOutput();
+      try {
+        const ff = await getFFmpeg();
+
+        // 1) mount the input file on WORKERFS (memory-friendly)
+        const MOUNT = '/in';
+        try { await ff.createDir(MOUNT); } catch (_) {}
+        await ff.mount('WORKERFS', { files: [state.file] }, MOUNT);
+        const inPath = `${MOUNT}/${state.file.name}`;
+
+        setPhase('Cutting (stream copy)…'); setProgress(0);
+
+        // 2) the actual, re-encode-free cut
+        await ff.exec([
+          '-ss', String(state.start),
+          '-to', String(state.end),
+          '-i', inPath,
+          '-c', 'copy',
+          '-avoid_negative_ts', 'make_zero',
+          'output.mp4',
+        ]);
+
+        // 3) read the result from MEMFS (WORKERFS is not writable)
+        const data = await ff.readFile('output.mp4');
+        const blob = new Blob([data.buffer], { type: 'video/mp4' });
+        showResult(blob);
+
+        // 4) cleanup (so the next cut starts clean)
+        try { await ff.unmount(MOUNT); } catch (_) {}
+        try { await ff.deleteDir(MOUNT); } catch (_) {}
+        try { await ff.deleteFile('output.mp4'); } catch (_) {}
+      } catch (err) {
+        console.error(err);
+        setPhase('Error: ' + (err && err.message ? err.message : err) + ' — for exotic codecs (e.g. webm/vp9) stream copy into MP4 is not possible.');
+        phaseEl.style.color = '#ffb38a';
+        setIndet(false); barEl.style.width = '0%';
+      } finally { setBusy(false); }
+    }
+
+    /* ============================================================
+       RESULT + DOWNLOAD
+       ============================================================ */
+    function showResult(blob) {
+      if (state.resultUrl) URL.revokeObjectURL(state.resultUrl);
+      state.resultUrl = URL.createObjectURL(blob);
+      state.resultBlob = blob;
+      resultVideo.src = state.resultUrl;
+      srcWrap.classList.add('is-hidden');
+      resultWrap.classList.remove('is-hidden');
+      dlBtn.classList.remove('is-hidden');
+      againBtn.classList.remove('is-hidden');
+      cutBtn.classList.add('is-hidden');
+      setIndet(false); barEl.style.width = '100%';
+      setPhase('Done! ' + formatBytes(blob.size)); pctEl.textContent = '';
+    }
+    function download() {
+      if (!state.resultBlob) return;
+      const a = document.createElement('a');
+      const base = state.file.name.replace(/\.[^.]+$/, '') || 'klip';
+      a.href = state.resultUrl; a.download = `${base}-klip.mp4`;
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+    function againNew() {
+      resultWrap.classList.add('is-hidden');
+      srcWrap.classList.remove('is-hidden');
+      dlBtn.classList.add('is-hidden');
+      againBtn.classList.add('is-hidden');
+      cutBtn.classList.remove('is-hidden');
+      barEl.style.width = '0%'; pctEl.textContent = '';
+      setPhase('Find the trim points on the video'); phaseEl.style.color = '';
+    }
+    function resetOutput() { phaseEl.style.color = ''; logEl.textContent = ''; logLines.length = 0; }
+
+    /* ---------- helpers ---------- */
+    const logLines = [];
+    function appendLog(m) { logLines.push(m); if (logLines.length > 60) logLines.shift(); logEl.textContent = logLines.join('\n'); logEl.scrollTop = logEl.scrollHeight; }
+    function setPhase(t) { phaseEl.textContent = t; }
+    function setIndet(on) { progressEl.classList.toggle('indet', on); }
+    function setProgress(p) { setIndet(false); const v = Math.round(p * 100); barEl.style.width = v + '%'; pctEl.textContent = v + '%'; }
+    function setBusy(on) { cutBtn.disabled = on || !state.file; cutBtn.textContent = on ? 'Cutting…' : 'Cut (stream copy)'; }
+    function formatBytes(n) { if (n<1024) return n+' B'; if (n<1048576) return (n/1024).toFixed(0)+' KB'; return (n/1048576).toFixed(2)+' MB'; }
+    function formatTime(s) { if (!isFinite(s)) return '0:00'; const t=Math.floor(s), m=Math.floor(t/60), x=t%60, frac=Math.round((s-t)*10); return m+':'+String(x).padStart(2,'0')+(frac?('.'+frac):''); }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, (c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    /* ---------- events ---------- */
+    videoFile.addEventListener('change', (e) => loadVideo(e.target.files[0]));
+    ['dragenter','dragover'].forEach((ev)=>videoDz.addEventListener(ev,(e)=>{e.preventDefault();videoDz.classList.add('is-drag');}));
+    ['dragleave','dragend','drop'].forEach((ev)=>videoDz.addEventListener(ev,(e)=>{e.preventDefault();videoDz.classList.remove('is-drag');}));
+    videoDz.addEventListener('drop',(e)=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) loadVideo(f);});
+
+    setStart.addEventListener('click', () => { startField.value = formatTime(srcVideo.currentTime); commitTimes(); });
+    setEnd.addEventListener('click',   () => { endField.value   = formatTime(srcVideo.currentTime); commitTimes(); });
+    startField.addEventListener('change', commitTimes);
+    endField.addEventListener('change', commitTimes);
+
+    cutBtn.addEventListener('click', cut);
+    dlBtn.addEventListener('click', download);
+    againBtn.addEventListener('click', againNew);
+  })();
+  </script>
+
+  <!-- ============================================================
+       BUYMEACOFFEE — official floating widget, placed before the closing body tag.
+       The button colour matches the shared.css orange neon: data-color #FF5A1F.
+       data-id = the BMC username: buymeacoffee.com/smartcreatorteam
+       ============================================================ -->
+  <script
+    data-name="BMC-Widget"
+    data-cfasync="false"
+    src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js"
+    data-id="smartcreatorteam"
+    data-description="Support SmartCreator Tools!"
+    data-message="If this tool helped, treat me to a coffee ☕"
+    data-color="#FF5A1F"
+    data-position="Right"
+    data-x_margin="18"
+    data-y_margin="18">
+  </script>
+
+</body>
+</html>

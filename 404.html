@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>404 — no such module · SmartCreator Tools</title>
+  <!-- 404.html sits at the root, so "./shared.css" -->
+  <link rel="stylesheet" href="./shared.css" />
+  <meta name="robots" content="noindex, follow" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#0a0a0b" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <style>
+    .e404{ min-height:70vh; display:grid; place-items:center; text-align:center; }
+    .e404 .code{ font-family:var(--font-mono); font-size:clamp(3rem,14vw,7rem); font-weight:700; color:var(--flame); letter-spacing:-.02em; line-height:1; text-shadow:0 0 40px var(--flame-glow); }
+    .e404 .btn-bmc{ border-color:#FFDD00; background:rgba(255,221,0,0.05); color:#FFDD00; }
+    .e404 .btn-bmc:hover{ border-color:#FFDD00; background:rgba(255,221,0,0.12); box-shadow:0 0 22px rgba(255,221,0,0.25); }
+  </style>
+</head>
+<body>
+
+  <header class="rail">
+    <a class="rail__brand" href="./"><span class="mk" aria-hidden="true"></span> ← SmartCreator·Tools</a>
+    <span class="rail__status"><span class="dot"><span class="led" aria-hidden="true"></span> NO SIGNAL</span></span>
+  </header>
+
+  <main class="section wrap e404">
+    <div class="stack">
+      <p class="label" style="justify-content:center;"><span class="idx">▣</span> ERROR · INVALID ADDRESS</p>
+      <div class="code">404</div>
+      <h1 class="h2">This module is not in the rack.</h1>
+      <p class="lead" style="margin-inline:auto;">
+        The page you are looking for does not exist or has moved. Head back to the dashboard
+        and pick one of the working tools.
+      </p>
+      <div class="btn-row" style="justify-content:center;">
+        <a class="btn btn-flame" href="./">← Back to the homepage</a>
+        <a class="btn btn-bmc" href="https://buymeacoffee.com/smartcreatorteam" target="_blank" rel="noopener">☕ Buy me a coffee</a>
+      </div>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap" style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+      <span>SmartCreator Tools — all processing on your own device, locally.</span>
+      <nav class="foot__nav" aria-label="Legal links">
+        <a class="foot__link" href="privacy.html">Privacy</a><span class="foot__sep">·</span>
+        <a class="foot__link" href="terms.html">Terms</a>
+      </nav>
+      <span class="faint">© 2026 · smartcreator.tools</span>
+    </div>
+  </footer>
+
+</body>
+</html>

@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Image Resizer & EXIF Remover for Social | SmartCreator Tools</title>
+  <meta name="description" content="Crop and resize photos to exact platform sizes with interactive zoom, and strip hidden EXIF/GPS metadata. Protects your privacy and avoids quality loss. Free, no upload, in-browser." />
+
+  <!-- SHARED DESIGN. This is a subpage, so ../ is required! -->
+  <link rel="stylesheet" href="../shared.css" />
+
+  <meta name="keywords" content="image resizer, exif remover, remove exif, photo optimizer, social media image size, strip metadata" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://smartcreator.tools/photo-optimizer/" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#0a0a0b" />
+  <meta name="color-scheme" content="dark" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <meta property="og:site_name" content="SmartCreator Tools" />
+  <meta property="og:title" content="InstaSharp Photo Optimizer" />
+  <meta property="og:description" content="Crop and resize photos to exact platform sizes with interactive zoom, and strip hidden EXIF/GPS metadata. Protects your privacy and avoids quality loss. Free, no upload, in-browser." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://smartcreator.tools/photo-optimizer/" />
+  <meta property="og:image" content="https://smartcreator.tools/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="InstaSharp Photo Optimizer" />
+  <meta name="twitter:description" content="Crop and resize photos to exact platform sizes with interactive zoom, and strip hidden EXIF/GPS metadata. Protects your privacy and avoids quality loss. Free, no upload, in-browser." />
+  <meta name="twitter:image" content="https://smartcreator.tools/og-image.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "InstaSharp Photo Optimizer",
+        "url": "https://smartcreator.tools/photo-optimizer/",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Any (modern web browser)",
+        "browserRequirements": "Requires JavaScript and a modern browser",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "isAccessibleForFree": true,
+        "description": "Crop and resize photos to exact platform sizes with interactive zoom, and strip hidden EXIF/GPS metadata. Protects your privacy and avoids quality loss. Free, no upload, in-browser.",
+        "publisher": { "@type": "Organization", "name": "SmartCreator Tools", "url": "https://smartcreator.tools/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "SmartCreator Tools", "item": "https://smartcreator.tools/" },
+          { "@type": "ListItem", "position": 2, "name": "InstaSharp Photo Optimizer", "item": "https://smartcreator.tools/photo-optimizer/" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    /* ===== EXIF "reveal" box — the tool's main value ===== */
+    .exif{ border:1px solid var(--line); border-radius:var(--r-sm); padding:14px 16px; background:#17120e; }
+    .exif.clean{ background:var(--panel-hi); }
+    .exif__title{ font-family:var(--font-mono); font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-dim); margin-bottom:10px; }
+    .exif__list{ display:flex; flex-direction:column; gap:8px; }
+    .exif__item{ font-family:var(--font-mono); font-size:.82rem; color:var(--ink); display:flex; gap:.6em; flex-wrap:wrap; align-items:baseline; line-height:1.5; }
+    .exif__item .k{ color:var(--flame); white-space:nowrap; }
+    .exif__note{ margin-top:11px; font-size:.76rem; color:var(--ink-dim); }
+
+    /* ===== key–value mini rows ===== */
+    .meta{ display:grid; grid-template-columns:auto 1fr; gap:6px 14px; font-family:var(--font-mono); font-size:.8rem; }
+    .meta dt{ color:var(--ink-faint); white-space:nowrap; }
+    .meta dd{ color:var(--ink); margin:0; text-align:right; word-break:break-all; }
+
+    /* ===== preset note (circle / safe area) ===== */
+    .preset-note{ font-family:var(--font-mono); font-size:.74rem; color:var(--ink-dim); margin-top:8px; line-height:1.5; }
+    .preset-note b{ color:var(--flame); }
+
+    /* ===== interactive preview canvas ===== */
+    .stage{
+      max-width:100%; height:auto;
+      border-radius:6px; box-shadow:0 10px 34px rgba(0,0,0,.55);
+      cursor:grab; touch-action:none;            /* touch-action:none -> keep pan/pinch to ourselves */
+      display:block;
+    }
+    .stage.grabbing{ cursor:grabbing; }
+    .stage-wrap{ display:flex; flex-direction:column; align-items:center; gap:12px; width:100%; }
+
+    /* zoom-sor */
+    .zoombar{ display:flex; align-items:center; gap:10px; width:100%; max-width:380px; }
+    .zoom-btn{
+      flex:0 0 auto; width:34px; height:34px; border-radius:var(--r-sm);
+      background:var(--panel-hi); border:1px solid var(--line); color:var(--ink);
+      font-family:var(--font-mono); font-size:1.1rem; line-height:1; cursor:pointer;
+      transition:background-color .15s, border-color .15s;
+    }
+    .zoom-btn:hover{ background:#232329; border-color:#3a3a44; }
+    .zoombar input[type="range"]{ flex:1 1 auto; }
+
+    .guide-row{ display:inline-flex; align-items:center; gap:8px; font-family:var(--font-mono); font-size:.78rem; color:var(--ink-dim); cursor:pointer; }
+    .guide-row input{ accent-color:var(--flame); width:15px; height:15px; }
+
+    .stage-cap{ font-family:var(--font-mono); font-size:.76rem; color:var(--ink-dim); display:flex; gap:18px; flex-wrap:wrap; justify-content:center; }
+    .stage-cap b{ color:var(--ink); font-weight:500; }
+    .stage-cap .ok{ color:var(--flame); }
+    .stage-hint{ font-family:var(--font-mono); font-size:.72rem; color:var(--ink-faint); text-align:center; }
+
+    .is-hidden{ display:none !important; }
+  
+    /* BuyMeACoffee footer button — sits on .btn with a custom yellow accent */
+    .btn-bmc{ border-color:#FFDD00; background:rgba(255,221,0,0.05); color:#FFDD00; }
+    .btn-bmc:hover{ border-color:#FFDD00; background:rgba(255,221,0,0.12); box-shadow:0 0 22px rgba(255,221,0,0.25); }
+  </style>
+</head>
+<body>
+
+  <!-- ============ RACK-RAIL HEADER ============ -->
+  <header class="rail">
+    <a class="rail__brand" href="../"><span class="mk" aria-hidden="true"></span> ← SmartCreator·Tools</a>
+    <span class="rail__status"><span class="dot"><span class="led is-on" aria-hidden="true"></span> LOCAL</span></span>
+  </header>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <main id="main" class="section wrap">
+    <p class="label"><span class="idx">[03]</span> · IMAGE</p>
+    <h1 class="h2" style="margin:10px 0 10px;">InstaSharp</h1>
+    <p class="lead" style="margin-bottom:26px;">
+      Crops to platform dimensions — now <b style="color:var(--ink)">positionable and zoomable</b> —
+      and strips hidden EXIF. Everything in your browser; the image is never uploaded anywhere.
+    </p>
+
+    <!-- ============ DROPZONE ============ -->
+    <label class="dropzone" id="dz">
+      <input type="file" id="file" accept="image/*" />
+      <div class="dropzone__hint" id="dzHint">
+        <b>Drop your image here</b>, or click to browse — you can also paste with Ctrl+V<br />
+        <span class="faint">JPG / PNG / WebP · even a huge file straight from your camera</span>
+      </div>
+    </label>
+
+    <p id="status" class="faint mono" style="margin-top:12px; min-height:1.2em;" aria-live="polite"></p>
+
+    <!-- ============ WORKSPACE ============ -->
+          <p class="assure" aria-label="Privacy guarantees">
+        <span><b>✓</b> No uploads</span>
+        <span><b>✓</b> No account</span>
+        <span><b>✓</b> Runs locally</span>
+        <span><b>✓</b> Private by design</span>
+      </p>
+
+      <div id="workspace" class="tool-grid tool-grid--split" hidden style="margin-top:24px;">
+
+      <!-- LEFT: controls -->
+      <div class="panel stack">
+        <div>
+          <div class="exif__title">Eredeti</div>
+          <dl class="meta" id="origMeta"></dl>
+        </div>
+
+        <div class="exif" id="exifBox"></div>
+
+        <div class="field">
+          <span class="field__label">Target platform / size</span>
+          <select class="select" id="preset"></select>
+          <div class="preset-note" id="presetNote"></div>
+        </div>
+
+        <label class="field">
+          <span class="field__label">File type</span>
+          <select class="select" id="format">
+            <option value="jpg">JPG — smaller file, for photos</option>
+            <option value="png">PNG — sharp, for graphics / transparency</option>
+          </select>
+        </label>
+
+        <label class="field" id="qualityField">
+          <span class="field__label">JPG quality — <span id="qVal" style="color:var(--ink)">85%</span></span>
+          <input type="range" id="quality" min="0.5" max="0.95" step="0.01" value="0.85" />
+        </label>
+
+        <div class="btn-row" style="margin-top:2px;">
+          <button class="btn btn-flame" id="dl" type="button">Download</button>
+          <button class="btn" id="reset" type="button">Another image</button>
+        </div>
+      </div>
+
+      <!-- RIGHT: interactive preview -->
+      <div class="preview">
+        <div class="stage-wrap">
+          <canvas id="stage" class="stage"></canvas>
+
+          <div class="zoombar">
+            <button class="zoom-btn" id="zoomOut" type="button" aria-label="Zoom out">−</button>
+            <input type="range" id="zoom" min="1" max="8" step="0.01" value="1" aria-label="Zoom in" />
+            <button class="zoom-btn" id="zoomIn" type="button" aria-label="Zoom in">+</button>
+            <button class="btn" id="recenter" type="button" style="padding:.5em .8em;">Recenter</button>
+          </div>
+
+          <label class="guide-row"><input type="checkbox" id="guide" checked /> Guides (circle / safe area)</label>
+
+          <div class="stage-cap">
+            <span>Kimenet: <b id="outDims">—</b></span>
+            <span>~ <b id="outSize">—</b></span>
+            <span class="ok" id="exifOk" hidden>EXIF removed ✓</span>
+          </div>
+          <div class="stage-hint">Drag the image to position · scroll or pinch to zoom</div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap" style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+      <span>InstaSharp — the processing happens on your own device, locally.</span>
+      <a class="btn btn-bmc" href="https://buymeacoffee.com/smartcreatorteam"
+         target="_blank" rel="noopener" aria-label="Support the project with a coffee on BuyMeACoffee">
+        ☕ Buy me a coffee
+      </a>
+
+            <nav class="foot__nav" aria-label="Legal links">
+        <a class="foot__link" href="../privacy.html">Privacy</a><span class="foot__sep">·</span>
+        <a class="foot__link" href="../terms.html">Terms</a>
+      </nav>
+      <span class="faint">© 2026 · smartcreator.tools</span>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       SCRIPT — pure Canvas API, ZERO external dependencies.
+       ============================================================ -->
+  <script>
+  (() => {
+    'use strict';
+
+    /* ============================================================
+       PLATFORM SIZES — grouped per platform.
+       shape:'circle' -> the platform crops to a circle (circle guide)
+       safe:{w,h}     -> central "safe area" (orange frame)
+       ============================================================ */
+    const PRESET_GROUPS = [
+      { group: '⭐ Universal', items: [
+        { key:'u-vert', w:1080, h:1920, label:'Portrait 9:16 (TikTok/Story/Shorts)' },
+        { key:'u-sq',   w:1080, h:1080, label:'Square 1:1 (feed/profile)' },
+        { key:'u-wide', w:1920, h:1080, label:'Landscape 16:9 (YouTube/X)' },
+      ]},
+      { group: 'Facebook', items: [
+        { key:'fb-pfp',          w:500,  h:500,  label:'Profile picture (circle)', shape:'circle' },
+        { key:'fb-cover-pers',   w:851,  h:315,  label:'Cover photo — personal' },
+        { key:'fb-cover-page',   w:820,  h:312,  label:'Page cover photo', safe:{w:640,h:312} },
+        { key:'fb-cover-group',  w:1640, h:856,  label:'Group cover photo' },
+        { key:'fb-event',        w:1920, h:1080, label:'Event cover' },
+        { key:'fb-post-land',    w:1200, h:630,  label:'Post — landscape (1.91:1)' },
+        { key:'fb-post-sq',      w:1200, h:1200, label:'Post — square' },
+        { key:'fb-story',        w:1080, h:1920, label:'Stories / Reels' },
+      ]},
+      { group: 'Instagram', items: [
+        { key:'ig-pfp',         w:320,  h:320,  label:'Profile picture (circle)', shape:'circle' },
+        { key:'ig-portrait',    w:1080, h:1350, label:'Portrait 4:5' },
+        { key:'ig-square',      w:1080, h:1080, label:'Square 1:1' },
+        { key:'ig-story',       w:1080, h:1920, label:'Story / Reels' },
+        { key:'ig-reels-cover', w:1080, h:1080, label:'Reels cover (feed square)' },
+      ]},
+      { group: 'YouTube', items: [
+        { key:'yt-avatar', w:800,  h:800,  label:'Profile picture (circle)', shape:'circle' },
+        { key:'yt-banner', w:2560, h:1440, label:'Csatorna banner', safe:{w:1546,h:423} },
+        { key:'yt-thumb',  w:1280, h:720,  label:'Video thumbnail' },
+      ]},
+      { group: 'TikTok', items: [
+        { key:'tt-pfp',   w:200,  h:200,  label:'Profile picture (circle)', shape:'circle' },
+        { key:'tt-cover', w:1080, h:1920, label:'Video cover 9:16' },
+      ]},
+      { group: 'Twitch', items: [
+        { key:'tw-pfp',     w:256,  h:256,  label:'Profile picture (circle)', shape:'circle' },
+        { key:'tw-banner',  w:1200, h:480,  label:'Accent banner 16:5' },
+        { key:'tw-offline', w:1920, h:1080, label:'Offline banner' },
+        { key:'tw-panel',   w:320,  h:100,  label:'Panel image' },
+      ]},
+      { group: 'Pinterest', items: [
+        { key:'pin-pfp',   w:165,  h:165,  label:'Profile picture (circle)', shape:'circle' },
+        { key:'pin-cover', w:800,  h:450,  label:'Profile cover photo' },
+        { key:'pin-pin',   w:1000, h:1500, label:'Standard Pin 2:3' },
+        { key:'pin-idea',  w:1080, h:1920, label:'Idea Pin' },
+      ]},
+      { group: 'LinkedIn', items: [
+        { key:'li-pfp',       w:400,  h:400,  label:'Profile picture (circle)', shape:'circle' },
+        { key:'li-banner',    w:1584, h:396,  label:'Personal banner 4:1' },
+        { key:'li-company',   w:1128, h:191,  label:'Company cover photo' },
+        { key:'li-post-sq',   w:1200, h:1200, label:'Post — square' },
+        { key:'li-post-land', w:1200, h:627,  label:'Post — landscape (1.91:1)' },
+      ]},
+    ];
+
+    // Flat key->preset map for quick lookup
+    const PRESET_MAP = {};
+    for (const g of PRESET_GROUPS) for (const it of g.items) PRESET_MAP[it.key] = it;
+
+    /* ---------- State ----------
+       The "crop" is a rectangle given in SOURCE pixels that maps to the full target frame.
+       It is a resolution-independent source of truth: pan/zoom only modifies this.
+    */
+    const state = {
+      src: null, srcW: 0, srcH: 0, origName: 'kep',
+      crop: { sx:0, sy:0, sw:0, sh:0 },   // source rectangle
+      cover: { w:0, h:0 },                // base of the "cover" (zoom=1) size
+      maxZoom: 8,
+    };
+    const MAX_ZOOM_CAP = 16;
+
+    /* ---------- DOM ---------- */
+    const $ = (id) => document.getElementById(id);
+    const dz=$('dz'), fileInput=$('file'), dzHint=$('dzHint'), statusEl=$('status');
+    const workspace=$('workspace'), origMeta=$('origMeta'), exifBox=$('exifBox');
+    const presetEl=$('preset'), presetNote=$('presetNote');
+    const formatEl=$('format'), qualityField=$('qualityField'), qualityEl=$('quality'), qVal=$('qVal');
+    const stage=$('stage'), zoomEl=$('zoom'), zoomIn=$('zoomIn'), zoomOut=$('zoomOut'), recenter=$('recenter'), guideEl=$('guide');
+    const outDims=$('outDims'), outSize=$('outSize'), exifOk=$('exifOk');
+    const dlBtn=$('dl'), resetBtn=$('reset');
+
+    /* Build the preset dropdown with optgroups */
+    for (const g of PRESET_GROUPS) {
+      const og = document.createElement('optgroup');
+      og.label = g.group;
+      for (const it of g.items) {
+        const opt = document.createElement('option');
+        opt.value = it.key;
+        opt.textContent = `${it.label} — ${it.w}×${it.h}`;
+        og.appendChild(opt);
+      }
+      presetEl.appendChild(og);
+    }
+    presetEl.value = 'ig-portrait';
+
+    const currentPreset = () => PRESET_MAP[presetEl.value];
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    /* ============================================================
+       READING THE IMAGE with correct EXIF orientation
+       ============================================================ */
+    async function decodeImage(file) {
+      if ('createImageBitmap' in window) {
+        try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+        catch (_) { /* falls through to the <img> fallback */ }
+      }
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      URL.revokeObjectURL(url);
+      return img;
+    }
+    const dimsOf = (s) => ({ w: s.naturalWidth || s.width, h: s.naturalHeight || s.height });
+
+    /* ============================================================
+       CROP MATH (source rectangle)
+       ============================================================ */
+    // "cover": the largest target-ratio rectangle that fits the source, centred
+    function coverCrop(srcW, srcH, tW, tH) {
+      const ar = tW / tH;
+      let sw, sh;
+      if (srcW / srcH > ar) { sh = srcH; sw = srcH * ar; }  // source wider -> crops the sides
+      else { sw = srcW; sh = srcW / ar; }                   // source taller  -> crops top/bottom
+      return { sx:(srcW-sw)/2, sy:(srcH-sh)/2, sw, sh };
+    }
+
+    function clampCrop(c) {
+      c.sw = Math.min(c.sw, state.srcW);
+      c.sh = Math.min(c.sh, state.srcH);
+      c.sx = clamp(c.sx, 0, state.srcW - c.sw);
+      c.sy = clamp(c.sy, 0, state.srcH - c.sh);
+      return c;
+    }
+
+    const currentZoom = () => state.cover.w / state.crop.sw;
+
+    // Zoom around a focus point (fx,fy within the frame 0..1) — the point stays put
+    function zoomTo(z, fx, fy) {
+      z = clamp(z, 1, state.maxZoom);
+      const c = state.crop, cov = state.cover;
+      const newW = cov.w / z, newH = cov.h / z;
+      const px = c.sx + fx * c.sw, py = c.sy + fy * c.sh;   // source point under the focus
+      state.crop = clampCrop({ sx: px - fx*newW, sy: py - fy*newH, sw: newW, sh: newH });
+      zoomEl.value = currentZoom();
+      scheduleRender();
+      scheduleSizeEstimate();
+    }
+
+    // Pan: movement measured in canvas pixels -> source pixels
+    function panBy(dxBitmap, dyBitmap) {
+      const c = state.crop;
+      c.sx -= dxBitmap * (c.sw / stage.width);
+      c.sy -= dyBitmap * (c.sh / stage.height);
+      state.crop = clampCrop(c);
+      scheduleRender();
+      scheduleSizeEstimate();
+    }
+
+    function recenterCrop() {
+      const p = currentPreset();
+      const cc = coverCrop(state.srcW, state.srcH, p.w, p.h);
+      state.crop = cc;
+      state.cover = { w: cc.sw, h: cc.sh };
+      zoomEl.value = 1;
+      scheduleRender();
+      scheduleSizeEstimate();
+    }
+
+    /* ============================================================
+       PREVIEW — fast, single-pass draw at display resolution
+       (the final export runs separately with stepped downscaling: exportCropInto)
+       ============================================================ */
+    function sizeStage(tW, tH) {
+      const maxW = 540, maxH = 460;
+      const ar = tW / tH;
+      let w = maxW, h = w / ar;
+      if (h > maxH) { h = maxH; w = h * ar; }
+      stage.width = Math.round(w);
+      stage.height = Math.round(h);
+    }
+
+    let renderQueued = false;
+    function scheduleRender() {
+      if (renderQueued) return;
+      renderQueued = true;
+      requestAnimationFrame(() => { renderQueued = false; render(); });
+    }
+
+    function render() {
+      if (!state.src) return;
+      const ctx = stage.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.clearRect(0, 0, stage.width, stage.height);
+      const c = state.crop;
+      ctx.drawImage(state.src, c.sx, c.sy, c.sw, c.sh, 0, 0, stage.width, stage.height);
+      if (guideEl.checked) drawGuides(ctx, currentPreset(), stage.width, stage.height);
+    }
+
+    // Guides: circle (profile picture) or safe area (banner). PREVIEW ONLY.
+    function drawGuides(ctx, p, W, H) {
+      ctx.save();
+      if (p.shape === 'circle') {
+        const r = Math.min(W, H) / 2, cx = W/2, cy = H/2;
+        ctx.fillStyle = 'rgba(0,0,0,.45)';
+        ctx.beginPath(); ctx.rect(0,0,W,H); ctx.arc(cx,cy,r,0,Math.PI*2,true); ctx.fill('evenodd');
+        ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5; ctx.setLineDash([6,5]);
+        ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
+      } else if (p.safe) {
+        const sw = W*(p.safe.w/p.w), sh = H*(p.safe.h/p.h);
+        const sx = (W-sw)/2, sy = (H-sh)/2;
+        ctx.fillStyle = 'rgba(0,0,0,.42)';
+        ctx.beginPath(); ctx.rect(0,0,W,H); ctx.rect(sx,sy,sw,sh); ctx.fill('evenodd');
+        ctx.strokeStyle = 'rgba(255,90,31,.9)'; ctx.lineWidth = 1.5; ctx.setLineDash([6,5]);
+        ctx.strokeRect(sx, sy, sw, sh);
+      }
+      ctx.restore();
+    }
+
+    /* ============================================================
+       EXPORT — the crop region downscaled stepwise to the target resolution
+       (sharpness even for huge -> tiny). FRESH canvas -> EXIF-free.
+       ============================================================ */
+    function exportCropInto(out) {
+      const p = currentPreset();
+      let work = state.src;
+      let { sx, sy, sw, sh } = state.crop;
+
+      let guard = 0;
+      while (sw > p.w * 2 && sh > p.h * 2 && guard++ < 16) {
+        const d = dimsOf(work);
+        const ww = Math.max(1, Math.floor(d.w / 2));
+        const wh = Math.max(1, Math.floor(d.h / 2));
+        const tmp = document.createElement('canvas');
+        tmp.width = ww; tmp.height = wh;
+        const tctx = tmp.getContext('2d');
+        tctx.imageSmoothingEnabled = true; tctx.imageSmoothingQuality = 'high';
+        tctx.drawImage(work, 0, 0, ww, wh);
+        work = tmp; sx*=0.5; sy*=0.5; sw*=0.5; sh*=0.5;   // scaling the crop coordinates
+      }
+
+      out.width = p.w; out.height = p.h;
+      const ctx = out.getContext('2d');
+      ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(work, sx, sy, sw, sh, 0, 0, p.w, p.h);
+    }
+
+    const currentExport = () => {
+      const isPng = formatEl.value === 'png';
+      return { type: isPng ? 'image/png' : 'image/jpeg', quality: Number(qualityEl.value) };
+    };
+
+    let sizeTimer = null;
+    function scheduleSizeEstimate() {
+      clearTimeout(sizeTimer);
+      outSize.textContent = '…';
+      sizeTimer = setTimeout(() => {
+        const out = document.createElement('canvas');
+        exportCropInto(out);
+        const { type, quality } = currentExport();
+        out.toBlob((b) => { if (b) outSize.textContent = formatBytes(b.size); }, type, quality);
+      }, 160);
+    }
+
+    function download() {
+      const out = document.createElement('canvas');
+      exportCropInto(out);
+      const { type, quality } = currentExport();
+      out.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const base = state.origName.replace(/\.[^.]+$/, '') || 'kep';
+        const ext = type === 'image/png' ? 'png' : 'jpg';
+        a.href = url; a.download = `${base}-${presetEl.value}.${ext}`;
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+      }, type, quality);
+    }
+
+    /* ============================================================
+       APPLYING A PRESET (new image or preset change)
+       ============================================================ */
+    function applyPreset() {
+      const p = currentPreset();
+      sizeStage(p.w, p.h);
+      const cc = coverCrop(state.srcW, state.srcH, p.w, p.h);
+      state.crop = cc;
+      state.cover = { w: cc.sw, h: cc.sh };
+      // max zoom: the crop should not drop below 20% of the output width (against over-magnification)
+      state.maxZoom = clamp(state.cover.w / Math.max(16, p.w * 0.2), 1.0001, MAX_ZOOM_CAP);
+      zoomEl.min = 1; zoomEl.max = state.maxZoom.toFixed(3); zoomEl.value = 1;
+      updatePresetNote(p);
+      outDims.textContent = `${p.w}×${p.h}`;
+      render();
+      scheduleSizeEstimate();
+    }
+
+    function updatePresetNote(p) {
+      if (p.shape === 'circle') {
+        presetNote.innerHTML = '<b>The platform crops it to a circle</b> — keep the important part (face/logo) inside the circle.';
+      } else if (p.safe) {
+        presetNote.innerHTML = 'Anything outside the <b>orange frame</b> may be cropped in some views (mobile/desktop/TV) — keep the essentials centred.';
+      } else {
+        presetNote.textContent = '';
+      }
+    }
+
+    /* ============================================================
+       EXIF READER (JPEG only) — shows what we will remove
+       (Tested on a real JPEG containing GPS.)
+       ============================================================ */
+    function safeReadExif(buffer) { try { return readExif(buffer); } catch (_) { return null; } }
+
+    function readExif(buffer) {
+      const view = new DataView(buffer);
+      if (view.byteLength < 4 || view.getUint16(0) !== 0xFFD8) return null;  // not JPEG
+      let offset = 2;
+      while (offset + 4 <= view.byteLength) {
+        const marker = view.getUint16(offset);
+        if (marker === 0xFFDA) break;                       // SOS -> image data starts here
+        if ((marker & 0xFF00) !== 0xFF00) break;
+        const size = view.getUint16(offset + 2);
+        if (marker === 0xFFE1 && offset + 10 <= view.byteLength) {
+          const sig = offset + 4;
+          if (view.getUint32(sig) === 0x45786966 && view.getUint16(sig + 4) === 0x0000) {  // "Exif\0\0"
+            try { return parseTiff(view, sig + 6); } catch (_) { return { hasExif: true }; }
+          }
+        }
+        offset += 2 + size;
+      }
+      return null;
+    }
+
+    function parseTiff(view, tiff) {
+      const le = view.getUint16(tiff) === 0x4949;           // II=little, MM=big
+      const u16 = (o) => view.getUint16(o, le);
+      const u32 = (o) => view.getUint32(o, le);
+      if (u16(tiff + 2) !== 42) return { hasExif: true };
+
+      const result = { hasExif:true, make:null, model:null, dateTime:null, dateTimeOriginal:null, software:null, gps:null };
+      let exifIfd = null, gpsIfd = null;
+
+      const readAscii = (e) => {
+        const count = u32(e + 4);
+        let p = (count > 4) ? (tiff + u32(e + 8)) : (e + 8);
+        let s = '';
+        for (let i = 0; i < count; i++) { const c = view.getUint8(p + i); if (c === 0) break; s += String.fromCharCode(c); }
+        return s.trim();
+      };
+      const walk = (ifd, fn) => { const n = u16(ifd); for (let i = 0; i < n; i++) fn(ifd + 2 + i * 12); };
+
+      walk(tiff + u32(tiff + 4), (e) => {
+        const tag = u16(e);
+        if      (tag === 0x010F) result.make     = readAscii(e);
+        else if (tag === 0x0110) result.model    = readAscii(e);
+        else if (tag === 0x0132) result.dateTime = readAscii(e);
+        else if (tag === 0x0131) result.software = readAscii(e);
+        else if (tag === 0x8769) exifIfd = tiff + u32(e + 8);
+        else if (tag === 0x8825) gpsIfd  = tiff + u32(e + 8);
+      });
+
+      if (exifIfd) walk(exifIfd, (e) => { if (u16(e) === 0x9003) result.dateTimeOriginal = readAscii(e); });
+
+      if (gpsIfd) {
+        let latRef=null, lonRef=null, lat=null, lon=null;
+        const readRationals = (e, count) => {
+          const off = tiff + u32(e + 8);
+          const out = [];
+          for (let i = 0; i < count; i++) { const num = u32(off + i*8); const den = u32(off + i*8 + 4); out.push(den ? num/den : 0); }
+          return out;
+        };
+        const refChar = (e) => String.fromCharCode(view.getUint8(e + 8)).trim();
+        walk(gpsIfd, (e) => {
+          const tag = u16(e);
+          if      (tag === 0x0001) latRef = refChar(e);
+          else if (tag === 0x0002) lat = readRationals(e, 3);
+          else if (tag === 0x0003) lonRef = refChar(e);
+          else if (tag === 0x0004) lon = readRationals(e, 3);
+        });
+        if (lat && lon) {
+          const dec = (dms, ref) => { let d = dms[0] + dms[1]/60 + dms[2]/3600; if (ref==='S'||ref==='W') d=-d; return d; };
+          result.gps = { lat: dec(lat, latRef), lon: dec(lon, lonRef) };
+        } else result.gps = { present: true };
+      }
+      return result;
+    }
+
+    /* ============================================================
+       DISPLAY — original data + EXIF reveal
+       ============================================================ */
+    const row = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
+    function showOriginalInfo(file, src, exif) {
+      const { w, h } = dimsOf(src);
+      origMeta.innerHTML =
+        row('File', escapeHtml(file.name)) +
+        row('Dimensions', `${w}×${h} px`) +
+        row('File size', formatBytes(file.size)) +
+        row('Type', file.type || '—');
+      renderExif(exif, file.type);
+    }
+
+    function renderExif(exif, fileType) {
+      if (!exif || !exif.hasExif) {
+        exifBox.classList.add('clean');
+        const note = (fileType === 'image/jpeg')
+          ? 'No hidden EXIF metadata found in this image.'
+          : 'We do not read EXIF for this format, but the output will be metadata-free anyway.';
+        exifBox.innerHTML = `<div class="exif__title">Privacy</div><div class="exif__item">✓ ${note}</div>`;
+        return;
+      }
+      exifBox.classList.remove('clean');
+      const items = [];
+      if (exif.gps) {
+        if (exif.gps.lat != null && exif.gps.lon != null)
+          items.push(`<span class="k">📍 GPS location</span> <span>${exif.gps.lat.toFixed(5)}, ${exif.gps.lon.toFixed(5)}</span>`);
+        else
+          items.push(`<span class="k">📍 GPS location</span> <span>where it was taken</span>`);
+      }
+      const cam = [exif.make, exif.model].filter(Boolean).join(' ');
+      if (cam) items.push(`<span class="k">📷 Camera</span> <span>${escapeHtml(cam)}</span>`);
+      const date = exif.dateTimeOriginal || exif.dateTime;
+      if (date) items.push(`<span class="k">🕐 Timestamp</span> <span>${escapeHtml(date)}</span>`);
+      if (exif.software) items.push(`<span class="k">🛠 Szoftver</span> <span>${escapeHtml(exif.software)}</span>`);
+      if (!items.length) items.push(`<span class="k">⚠ EXIF metadata</span> <span>present</span>`);
+      exifBox.innerHTML =
+        `<div class="exif__title">⚠ Hidden data in the file</div>
+         <div class="exif__list">${items.map(t => `<div class="exif__item">${t}</div>`).join('')}</div>
+         <div class="exif__note">All of this is <b style="color:var(--ink)">removed</b> from the downloaded image.</div>`;
+    }
+
+    /* ============================================================
+       LOADING FLOW
+       ============================================================ */
+    async function loadFile(file) {
+      if (!file) return;
+      if (!file.type.startsWith('image/')) { setStatus('That is not an image file — upload a JPG, PNG or WebP image.'); return; }
+      setStatus('Reading…');
+      try {
+        const buf  = await file.arrayBuffer();
+        const exif = (file.type === 'image/jpeg') ? safeReadExif(buf) : null;
+        const src  = await decodeImage(file);
+
+        if (state.src && state.src.close) state.src.close();
+        state.src = src;
+        const d = dimsOf(src);
+        state.srcW = d.w; state.srcH = d.h;
+        state.origName = file.name;
+
+        showOriginalInfo(file, src, exif);
+        reveal();
+        applyPreset();
+        setStatus('');
+      } catch (err) {
+        console.error(err);
+        setStatus('Could not read the image — it may be corrupt or an unsupported format.');
+      }
+    }
+
+    function reveal() {
+      workspace.hidden = false;
+      exifOk.hidden = false;
+      dzHint.innerHTML = `<b>${escapeHtml(state.origName)}</b> loaded · drop another to replace`;
+    }
+
+    function resetAll() {
+      if (state.src && state.src.close) state.src.close();
+      state.src = null;
+      workspace.hidden = true;
+      fileInput.value = '';
+      exifOk.hidden = true;
+      outDims.textContent = '—'; outSize.textContent = '—';
+      dzHint.innerHTML =
+        `<b>Drop your image here</b>, or click to browse — you can also paste with Ctrl+V<br />
+         <span class="faint">JPG / PNG / WebP · even a huge file straight from your camera</span>`;
+      setStatus('');
+    }
+
+    /* ---------- helpers ---------- */
+    function formatBytes(n) {
+      if (n < 1024) return n + ' B';
+      if (n < 1024*1024) return (n/1024).toFixed(0) + ' KB';
+      return (n/(1024*1024)).toFixed(2) + ' MB';
+    }
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+    function setStatus(m) { statusEl.textContent = m; }
+
+    /* ============================================================
+       INTERACTION: pan (1 finger/mouse), pinch (2 fingers), scroll-zoom
+       Pointer Events -> mouse and touch together.
+       ============================================================ */
+    const pointers = new Map();      // pointerId -> {x,y} (client coordinates)
+    let dragLast = null;             // last canvas-pixel position for panning
+    let pinchDist = null;            // previous two-finger distance
+
+    const bitmapPos = (e) => {
+      const r = stage.getBoundingClientRect();
+      return { x: (e.clientX - r.left) * (stage.width / r.width),
+               y: (e.clientY - r.top)  * (stage.height / r.height) };
+    };
+
+    stage.addEventListener('pointerdown', (e) => {
+      stage.setPointerCapture(e.pointerId);
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      stage.classList.add('grabbing');
+      if (pointers.size === 1) dragLast = bitmapPos(e);
+      else pinchDist = null;     // with two fingers the pinch reference restarts
+    });
+
+    stage.addEventListener('pointermove', (e) => {
+      if (!pointers.has(e.pointerId)) return;
+      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (pointers.size === 1 && dragLast) {
+        const p = bitmapPos(e);
+        panBy(p.x - dragLast.x, p.y - dragLast.y);
+        dragLast = p;
+      } else if (pointers.size >= 2) {
+        const pts = [...pointers.values()];
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        const r = stage.getBoundingClientRect();
+        const midX = (pts[0].x + pts[1].x) / 2, midY = (pts[0].y + pts[1].y) / 2;
+        const fx = clamp((midX - r.left) / r.width, 0, 1);
+        const fy = clamp((midY - r.top) / r.height, 0, 1);
+        if (pinchDist) zoomTo(currentZoom() * (dist / pinchDist), fx, fy);
+        pinchDist = dist;
+      }
+    });
+
+    function endPointer(e) {
+      pointers.delete(e.pointerId);
+      if (pointers.size < 2) pinchDist = null;
+      if (pointers.size === 0) { stage.classList.remove('grabbing'); dragLast = null; }
+      else if (pointers.size === 1) {
+        // anchor the pan to the remaining finger
+        const [p] = [...pointers.values()];
+        const r = stage.getBoundingClientRect();
+        dragLast = { x: (p.x - r.left) * (stage.width / r.width), y: (p.y - r.top) * (stage.height / r.height) };
+      }
+    }
+    stage.addEventListener('pointerup', endPointer);
+    stage.addEventListener('pointercancel', endPointer);
+
+    stage.addEventListener('wheel', (e) => {
+      e.preventDefault();
+      const r = stage.getBoundingClientRect();
+      const fx = clamp((e.clientX - r.left) / r.width, 0, 1);
+      const fy = clamp((e.clientY - r.top) / r.height, 0, 1);
+      zoomTo(currentZoom() * (e.deltaY < 0 ? 1.12 : 1/1.12), fx, fy);
+    }, { passive: false });
+
+    /* ============================================================
+       EVENTS
+       ============================================================ */
+    fileInput.addEventListener('change', (e) => loadFile(e.target.files[0]));
+
+    ['dragenter','dragover'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.add('is-drag'); }));
+    ['dragleave','dragend','drop'].forEach((ev) => dz.addEventListener(ev, (e) => { e.preventDefault(); dz.classList.remove('is-drag'); }));
+    dz.addEventListener('drop', (e) => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) loadFile(f); });
+
+    document.addEventListener('paste', (e) => {
+      const items = (e.clipboardData && e.clipboardData.items) || [];
+      for (const it of items) if (it.type.startsWith('image/')) { const f = it.getAsFile(); if (f) { loadFile(f); break; } }
+    });
+
+    presetEl.addEventListener('change', () => { if (state.src) applyPreset(); });
+    formatEl.addEventListener('change', () => {
+      qualityField.classList.toggle('is-hidden', formatEl.value === 'png');
+      scheduleSizeEstimate();
+    });
+    qualityEl.addEventListener('input', () => {
+      qVal.textContent = Math.round(Number(qualityEl.value) * 100) + '%';
+      scheduleSizeEstimate();
+    });
+
+    zoomEl.addEventListener('input', () => zoomTo(Number(zoomEl.value), 0.5, 0.5));
+    zoomIn.addEventListener('click', () => zoomTo(currentZoom() * 1.2, 0.5, 0.5));
+    zoomOut.addEventListener('click', () => zoomTo(currentZoom() / 1.2, 0.5, 0.5));
+    recenter.addEventListener('click', recenterCrop);
+    guideEl.addEventListener('change', render);
+
+    dlBtn.addEventListener('click', download);
+    resetBtn.addEventListener('click', resetAll);
+  })();
+  </script>
+  <!-- ============================================================
+       BUYMEACOFFEE — official floating widget, placed before the closing body tag.
+       The button colour matches the shared.css orange neon: data-color #FF5A1F.
+       data-id = the BMC username: buymeacoffee.com/smartcreatorteam
+       ============================================================ -->
+  <script
+    data-name="BMC-Widget"
+    data-cfasync="false"
+    src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js"
+    data-id="smartcreatorteam"
+    data-description="Support SmartCreator Tools!"
+    data-message="If this tool helped, treat me to a coffee ☕"
+    data-color="#FF5A1F"
+    data-position="Right"
+    data-x_margin="18"
+    data-y_margin="18">
+  </script>
+
+</body>
+</html>

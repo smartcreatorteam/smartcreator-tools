@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Branded QR Code Generator with Logo (Free) | SmartCreator Tools</title>
+  <meta name="description" content="Create a branded QR code with rounded corners, gradients and your logo in the centre. Razor-sharp PNG for flyers, stickers and merch. Free, no upload, generated in your browser." />
+
+  <!-- SHARED DESIGN. This is a subpage, so ../ is required! -->
+  <link rel="stylesheet" href="../shared.css" />
+
+  <meta name="keywords" content="qr code generator, branded qr code, qr code with logo, custom qr code, free qr generator" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://smartcreator.tools/qr-generator/" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#0a0a0b" />
+  <meta name="color-scheme" content="dark" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <meta property="og:site_name" content="SmartCreator Tools" />
+  <meta property="og:title" content="QR Studio QR Code Generator" />
+  <meta property="og:description" content="Create a branded QR code with rounded corners, gradients and your logo in the centre. Razor-sharp PNG for flyers, stickers and merch. Free, no upload, generated in your browser." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://smartcreator.tools/qr-generator/" />
+  <meta property="og:image" content="https://smartcreator.tools/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="QR Studio QR Code Generator" />
+  <meta name="twitter:description" content="Create a branded QR code with rounded corners, gradients and your logo in the centre. Razor-sharp PNG for flyers, stickers and merch. Free, no upload, generated in your browser." />
+  <meta name="twitter:image" content="https://smartcreator.tools/og-image.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "QR Studio QR Code Generator",
+        "url": "https://smartcreator.tools/qr-generator/",
+        "applicationCategory": "UtilitiesApplication",
+        "operatingSystem": "Any (modern web browser)",
+        "browserRequirements": "Requires JavaScript and a modern browser",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "isAccessibleForFree": true,
+        "description": "Create a branded QR code with rounded corners, gradients and your logo in the centre. Razor-sharp PNG for flyers, stickers and merch. Free, no upload, generated in your browser.",
+        "publisher": { "@type": "Organization", "name": "SmartCreator Tools", "url": "https://smartcreator.tools/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "SmartCreator Tools", "item": "https://smartcreator.tools/" },
+          { "@type": "ListItem", "position": 2, "name": "QR Studio QR Code Generator", "item": "https://smartcreator.tools/qr-generator/" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    /* ===== colour palette picker ===== */
+    .palette{ display:grid; grid-template-columns:repeat(4, 1fr); gap:10px; }
+    .pal{
+      aspect-ratio:1; border-radius:10px; cursor:pointer; border:none; padding:0;
+      transition:transform .12s var(--ease);
+      /* we show the background colour as a 3px inner ring, with the foreground gradient inside */
+    }
+    .pal:hover{ transform:scale(1.06); }
+    .pal.is-active{ outline:2px solid var(--ink); outline-offset:2px; }
+
+    /* ===== custom colours ===== */
+    .colors{ display:flex; gap:14px; flex-wrap:wrap; }
+    .color-field{ display:flex; flex-direction:column; gap:6px; }
+    .color-field span{ font-family:var(--font-mono); font-size:.68rem; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-faint); }
+    input[type="color"]{
+      width:52px; height:36px; border:1px solid var(--line); border-radius:var(--r-sm);
+      background:var(--panel); padding:3px; cursor:pointer;
+    }
+    input[type="color"]::-webkit-color-swatch-wrapper{ padding:0; }
+    input[type="color"]::-webkit-color-swatch{ border:none; border-radius:4px; }
+
+    /* ===== compact logo dropzone ===== */
+    .logo-dz{ padding:18px !important; }
+    .logo-row{ display:flex; align-items:center; gap:12px; }
+    .logo-thumb{ width:44px; height:44px; border-radius:8px; object-fit:cover; border:1px solid var(--line); }
+    .icon-btn{
+      width:30px; height:30px; border-radius:var(--r-sm); flex:0 0 auto;
+      background:var(--panel-hi); border:1px solid var(--line); color:var(--ink-dim);
+      cursor:pointer; font-size:1rem; line-height:1;
+    }
+    .icon-btn:hover{ color:var(--ink); border-color:#3a3a44; }
+
+    /* ===== QR preview (sticker feel) ===== */
+    .qr-stage{
+      max-width:100%; height:auto; border-radius:14px;
+      box-shadow:0 12px 44px rgba(0,0,0,.55);
+    }
+    .qr-wrap{ display:flex; flex-direction:column; align-items:center; gap:16px; width:100%; }
+
+    /* ===== contrast warning ===== */
+    .warn{
+      font-family:var(--font-mono); font-size:.76rem; line-height:1.5;
+      border-radius:var(--r-sm); padding:10px 12px; display:none;
+    }
+    .warn.show{ display:block; }
+    .warn.low{ background:#2a1106; border:1px solid #7a3410; color:#ffb38a; }
+    .warn.mid{ background:#1f1a06; border:1px solid #5a4a10; color:#e8d27a; }
+
+    .is-hidden{ display:none !important; }
+  
+    /* BuyMeACoffee footer button — sits on .btn with a custom yellow accent */
+    .btn-bmc{ border-color:#FFDD00; background:rgba(255,221,0,0.05); color:#FFDD00; }
+    .btn-bmc:hover{ border-color:#FFDD00; background:rgba(255,221,0,0.12); box-shadow:0 0 22px rgba(255,221,0,0.25); }
+  </style>
+</head>
+<body>
+
+  <!-- ============ RACK-RAIL HEADER ============ -->
+  <header class="rail">
+    <a class="rail__brand" href="../"><span class="mk" aria-hidden="true"></span> ← SmartCreator·Tools</a>
+    <span class="rail__status"><span class="dot"><span class="led is-on" aria-hidden="true"></span> LOCAL</span></span>
+  </header>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <main id="main" class="section wrap">
+    <p class="label"><span class="idx">[02]</span> · BRAND</p>
+    <h1 class="h2" style="margin:10px 0 10px;">QR Studio</h1>
+    <p class="lead" style="margin-bottom:26px;">
+      A branded QR code for offline marketing — flyers, stickers, merch.
+      Rounded corners, gradients, logo in the centre. Razor-sharp PNG, everything in your browser.
+    </p>
+
+          <p class="assure" aria-label="Privacy guarantees">
+        <span><b>✓</b> No uploads</span>
+        <span><b>✓</b> No account</span>
+        <span><b>✓</b> Runs locally</span>
+        <span><b>✓</b> Private by design</span>
+      </p>
+
+      <div class="tool-grid tool-grid--split">
+
+      <!-- LEFT: controls -->
+      <div class="panel stack">
+
+        <label class="field">
+          <span class="field__label">Link or text</span>
+          <input class="input" id="text" type="text" placeholder="https://..." value="https://smartcreator.tools" />
+        </label>
+
+        <!-- THE SIGNATURE CONTROL: continuous rounding from square to full dot -->
+        <label class="field">
+          <span class="field__label">Corner rounding — <span id="roundVal" style="color:var(--ink)">35%</span></span>
+          <input type="range" id="round" min="0" max="100" step="1" value="35" />
+        </label>
+
+        <div class="field">
+          <span class="field__label">Colour palette</span>
+          <div class="palette" id="palette"></div>
+        </div>
+
+        <div class="field">
+          <span class="field__label">Custom colours</span>
+          <div class="colors">
+            <label class="color-field"><span>Foreground 1</span><input type="color" id="from"  value="#FF5A1F" /></label>
+            <label class="color-field"><span>Foreground 2</span><input type="color" id="to"    value="#FF2D7E" /></label>
+            <label class="color-field"><span>Background</span>  <input type="color" id="bg"    value="#FFFFFF" /></label>
+          </div>
+          <div class="warn" id="warn"></div>
+        </div>
+
+        <div class="field">
+          <span class="field__label">Logo / profile picture (optional)</span>
+          <label class="dropzone logo-dz" id="logoDz">
+            <input type="file" id="logoFile" accept="image/*" />
+            <div class="dropzone__hint" id="logoHint">
+              <b>Drop a logo here</b> into the centre of the code<br />
+              <span class="faint">it stays readable thanks to the high error correction</span>
+            </div>
+          </label>
+        </div>
+
+        <label class="field is-hidden" id="logoSizeField">
+          <span class="field__label">Logo size — <span id="logoSizeVal" style="color:var(--ink)">22%</span></span>
+          <input type="range" id="logoSize" min="10" max="30" step="1" value="22" />
+        </label>
+
+      </div>
+
+      <!-- RIGHT: preview + download -->
+      <div class="preview">
+        <div class="qr-wrap">
+          <canvas id="stage" class="qr-stage"></canvas>
+
+          <p id="status" class="faint mono" style="min-height:1.2em; text-align:center;" aria-live="polite"></p>
+
+          <div class="btn-row" style="justify-content:center; align-items:center;">
+            <label class="color-field" style="flex-direction:row; align-items:center; gap:8px;">
+              <span style="font-family:var(--font-mono); font-size:.72rem; color:var(--ink-faint);">SIZE</span>
+              <select class="select" id="size" style="width:auto;">
+                <option value="512">512 px</option>
+                <option value="1024" selected>1024 px</option>
+                <option value="2048">2048 px — print/merch</option>
+              </select>
+            </label>
+            <button class="btn btn-flame" id="dl" type="button">Download PNG</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap" style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+      <span>QR Studio — the code is generated in your browser, nothing is uploaded.</span>
+      <a class="btn btn-bmc" href="https://buymeacoffee.com/smartcreatorteam"
+         target="_blank" rel="noopener" aria-label="Support the project with a coffee on BuyMeACoffee">
+        ☕ Buy me a coffee
+      </a>
+
+            <nav class="foot__nav" aria-label="Legal links">
+        <a class="foot__link" href="../privacy.html">Privacy</a><span class="foot__sep">·</span>
+        <a class="foot__link" href="../terms.html">Terms</a>
+      </nav>
+      <span class="faint">© 2026 · smartcreator.tools</span>
+    </div>
+  </footer>
+
+  <!-- QR-matrix library (Reed–Solomon coding, etc.) — tiny, defines a single global.
+       For full offline use, this file can also be bundled into the repo. -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ---------- Colour palettes (foreground gradient + background) ----------
+       Each is carefully contrasted so phones reliably scan it.
+       Dark-background ones use a light foreground. */
+    const PALETTES = [
+      { from:'#FF5A1F', to:'#FF2D7E', bg:'#FFFFFF' }, // Neon flame (brand)
+      { from:'#0EA5E9', to:'#2563EB', bg:'#FFFFFF' }, // Deep ocean
+      { from:'#8B5CF6', to:'#EC4899', bg:'#FFFFFF' }, // Violet
+      { from:'#10B981', to:'#0D9488', bg:'#FFFFFF' }, // Mint
+      { from:'#18181B', to:'#3F3F46', bg:'#FFFFFF' }, // Classic (safest)
+      { from:'#D97706', to:'#B45309', bg:'#FFF7ED' }, // Gold (cream background)
+      { from:'#F8FAFC', to:'#C7D2FE', bg:'#0F172A' }, // Midnight (light on dark)
+      { from:'#FB7185', to:'#F0ABFC', bg:'#18181B' }, // Magenta night
+    ];
+
+    /* ---------- DOM ---------- */
+    const $ = (id) => document.getElementById(id);
+    const textEl=$('text'), roundEl=$('round'), roundVal=$('roundVal');
+    const paletteEl=$('palette'), fromEl=$('from'), toEl=$('to'), bgEl=$('bg'), warnEl=$('warn');
+    const logoDz=$('logoDz'), logoFile=$('logoFile'), logoHint=$('logoHint');
+    const logoSizeField=$('logoSizeField'), logoSizeEl=$('logoSize'), logoSizeVal=$('logoSizeVal');
+    const stage=$('stage'), statusEl=$('status'), sizeEl=$('size'), dlBtn=$('dl');
+
+    const state = { logo: null };
+
+    /* If the library did not load from the CDN, fail loudly rather than silently */
+    if (typeof qrcode === 'undefined') {
+      statusEl.style.color = '#ffb38a';
+      statusEl.textContent = 'The QR library did not load. Refresh, or bundle the file into the repo (offline).';
+      return;
+    }
+    // enable UTF-8 encoding (accented text / emoji in the content)
+    try { qrcode.stringToBytes = qrcode.stringToBytesFuncs['UTF-8']; } catch (_) {}
+
+    /* Build the palette buttons */
+    PALETTES.forEach((p, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'pal';
+      b.style.background = `linear-gradient(135deg, ${p.from}, ${p.to})`;
+      b.style.boxShadow = `inset 0 0 0 3px ${p.bg}`;   // the background colour as a ring
+      b.title = 'Paletta ' + (i + 1);
+      b.addEventListener('click', () => {
+        fromEl.value = p.from; toEl.value = p.to; bgEl.value = p.bg;
+        setActivePalette(i);
+        update();
+      });
+      paletteEl.appendChild(b);
+    });
+    function setActivePalette(idx) {
+      [...paletteEl.children].forEach((el, i) => el.classList.toggle('is-active', i === idx));
+    }
+    setActivePalette(0);
+
+    /* ============================================================
+       QR MATRIX (high error correction under the logo)
+       ============================================================ */
+    function buildMatrix(text) {
+      const qr = qrcode(0, 'H');   // 0 = automatic size; 'H' = ~30% error correction
+      qr.addData(text);
+      qr.make();
+      return qr;
+    }
+
+    /* ============================================================
+       CANVAS RENDERING — rounding + gradient + logo
+       ============================================================ */
+    function renderQR(canvas, qr, opts) {
+      const count  = qr.getModuleCount();
+      const margin = 4;                            // quiet zone (fixed, for scannability)
+      const total  = count + margin * 2;
+      const px  = Math.max(1, Math.floor(opts.size / total));  // INTEGER module size -> razor-sharp
+      const dim = px * total;
+      canvas.width = dim; canvas.height = dim;
+
+      const ctx = canvas.getContext('2d');
+
+      // background
+      ctx.fillStyle = opts.bg;
+      ctx.fillRect(0, 0, dim, dim);
+
+      // foreground: diagonal gradient
+      const grad = ctx.createLinearGradient(0, 0, dim, dim);
+      grad.addColorStop(0, opts.from);
+      grad.addColorStop(1, opts.to);
+      ctx.fillStyle = grad;
+
+      const r = clamp(opts.radius, 0, 0.5) * px;   // corner radius in px (0..0.5*px)
+
+      // IMPORTANT: we do NOT round the "finder pattern" of the 3 corners.
+      // QR readers locate and orient the code from their 1:1:3:1:1 structure
+      // — if it breaks into dots, scanning FAILS. (Verified by
+      // measurement: rounded data + sharp finder -> scannable on every palette.)
+      const inFinder = (rw, cl) =>
+        (rw < 7 && cl < 7) ||                 // top-left
+        (rw < 7 && cl >= count - 7) ||        // top-right
+        (rw >= count - 7 && cl < 7);          // bottom-left
+
+      // dark modules: data = rounded, finder = sharp square
+      for (let row = 0; row < count; row++) {
+        for (let col = 0; col < count; col++) {
+          if (!qr.isDark(row, col)) continue;
+          const rad = inFinder(row, col) ? 0 : r;
+          roundRectPath(ctx, (col + margin) * px, (row + margin) * px, px, px, rad);
+          ctx.fill();
+        }
+      }
+
+      // logo centred, with a background-colour "knockout" patch (to stay readable)
+      if (opts.logo) {
+        const lw  = dim * opts.logoScale;
+        const lx  = (dim - lw) / 2, ly = (dim - lw) / 2;
+        const pad = px * 1.4;
+
+        ctx.fillStyle = opts.bg;
+        roundRectPath(ctx, lx - pad, ly - pad, lw + pad * 2, lw + pad * 2, Math.max(r, px * 0.6));
+        ctx.fill();
+
+        ctx.save();
+        roundRectPath(ctx, lx, ly, lw, lw, Math.max(8, r * 1.5));
+        ctx.clip();
+        drawImageCover(ctx, opts.logo, lx, ly, lw, lw);
+        ctx.restore();
+      }
+    }
+
+    // Rounded-rectangle path — custom, so it works in old browsers too
+    function roundRectPath(ctx, x, y, w, h, r) {
+      r = Math.min(r, w / 2, h / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y,     x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x,     y + h, r);
+      ctx.arcTo(x,     y + h, x,     y,     r);
+      ctx.arcTo(x,     y,     x + w, y,     r);
+      ctx.closePath();
+    }
+
+    // Logo "cover" fill into the square (no distortion, centre-cropped)
+    function drawImageCover(ctx, img, dx, dy, dw, dh) {
+      const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+      const s = Math.max(dw / iw, dh / ih);
+      const w = iw * s, h = ih * s;
+      ctx.drawImage(img, dx + (dw - w) / 2, dy + (dh - h) / 2, w, h);
+    }
+
+    const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+
+    /* ============================================================
+       MAIN UPDATE (live preview)
+       ============================================================ */
+    function currentOpts(size) {
+      return {
+        size,
+        radius: (Number(roundEl.value) / 100) * 0.5,   // 0..100% -> 0..0.5
+        from: fromEl.value, to: toEl.value, bg: bgEl.value,
+        logo: state.logo,
+        logoScale: Number(logoSizeEl.value) / 100,
+      };
+    }
+
+    function update() {
+      checkContrast();
+      const text = textEl.value.trim();
+      if (!text) { setStatus('Enter a link or some text.'); clearCanvas(); dlBtn.disabled = true; return; }
+      let qr;
+      try { qr = buildMatrix(text); }
+      catch (_) { setStatus('The content is too long for a QR code — shorten it (e.g. with a URL shortener).'); dlBtn.disabled = true; return; }
+      setStatus('');
+      renderQR(stage, qr, currentOpts(560));   // preview at ~560 px
+      dlBtn.disabled = false;
+    }
+
+    function clearCanvas() {
+      const ctx = stage.getContext('2d');
+      stage.width = 560; stage.height = 560;
+      ctx.clearRect(0, 0, stage.width, stage.height);
+    }
+
+    /* ============================================================
+       CONTRAST CHECK (WCAG relative luminance)
+       A QR needs enough difference between dark/light modules, otherwise
+       phones will not scan it. We use the worse of the foreground stops.
+       ============================================================ */
+    function checkContrast() {
+      const cFrom = contrastRatio(fromEl.value, bgEl.value);
+      const cTo   = contrastRatio(toEl.value,   bgEl.value);
+      const worst = Math.min(cFrom, cTo);
+      warnEl.classList.remove('show', 'low', 'mid');
+      // Thresholds calibrated to the curated palettes: the worst still-scannable
+      // curated pair is ~2.54; the typical bad one (yellow/light-grey on white) ~1.4–1.9.
+      if (worst < 2.0) {
+        warnEl.classList.add('show', 'low');
+        warnEl.textContent = '⚠ Contrast too weak — phones probably will NOT scan it. Pick a darker foreground or a lighter background.';
+      } else if (worst < 2.5) {
+        warnEl.classList.add('show', 'mid');
+        warnEl.textContent = '⚠ Low contrast — may still work in good light, but more difference is safer.';
+      }
+    }
+    function hexToRgb(hex) {
+      hex = hex.replace('#', '');
+      if (hex.length === 3) hex = hex.split('').map((c) => c + c).join('');
+      return [parseInt(hex.slice(0, 2), 16), parseInt(hex.slice(2, 4), 16), parseInt(hex.slice(4, 6), 16)];
+    }
+    function luminance(hex) {
+      const [r, g, b] = hexToRgb(hex).map((v) => {
+        v /= 255;
+        return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+      });
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    }
+    function contrastRatio(a, b) {
+      const la = luminance(a), lb = luminance(b);
+      return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+    }
+
+    /* ============================================================
+       DOWNLOAD — fresh render at the chosen (large) size -> PNG
+       ============================================================ */
+    function download() {
+      const text = textEl.value.trim();
+      if (!text) return;
+      let qr;
+      try { qr = buildMatrix(text); } catch (_) { return; }
+      const out = document.createElement('canvas');
+      renderQR(out, qr, currentOpts(Number(sizeEl.value)));
+      out.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url; a.download = 'smartcreator-qr.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(url);
+      }, 'image/png');
+    }
+
+    /* ============================================================
+       LOGO HANDLING
+       ============================================================ */
+    function loadLogo(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        state.logo = img;
+        logoSizeField.classList.remove('is-hidden');
+        logoHint.innerHTML =
+          `<div class="logo-row"><img class="logo-thumb" src="${img.src}" alt="" />
+             <span class="mono faint" style="font-size:.78rem;">Logo loaded</span>
+             <button class="icon-btn" id="logoRemove" type="button" title="Remove" style="margin-left:auto;">×</button>
+           </div>`;
+        // remove button (the click should not open the file picker)
+        const rm = document.getElementById('logoRemove');
+        rm.addEventListener('click', (e) => { e.preventDefault(); e.stopPropagation(); removeLogo(); });
+        update();
+      };
+      img.src = url;
+    }
+    function removeLogo() {
+      state.logo = null;
+      logoFile.value = '';
+      logoSizeField.classList.add('is-hidden');
+      logoHint.innerHTML =
+        `<b>Drop a logo here</b> into the centre of the code<br />
+         <span class="faint">it stays readable thanks to the high error correction</span>`;
+      update();
+    }
+
+    function setStatus(m) { statusEl.textContent = m; }
+
+    /* ============================================================
+       EVENTS
+       ============================================================ */
+    textEl.addEventListener('input', update);
+
+    roundEl.addEventListener('input', () => { roundVal.textContent = roundEl.value + '%'; update(); });
+    logoSizeEl.addEventListener('input', () => { logoSizeVal.textContent = logoSizeEl.value + '%'; update(); });
+
+    // custom colour change -> deselects the palette
+    [fromEl, toEl, bgEl].forEach((el) =>
+      el.addEventListener('input', () => { setActivePalette(-1); update(); }));
+
+    sizeEl.addEventListener('change', () => {});   // only affects the download
+
+    // logo dropzone
+    logoFile.addEventListener('change', (e) => loadLogo(e.target.files[0]));
+    ['dragenter', 'dragover'].forEach((ev) => logoDz.addEventListener(ev, (e) => { e.preventDefault(); logoDz.classList.add('is-drag'); }));
+    ['dragleave', 'dragend', 'drop'].forEach((ev) => logoDz.addEventListener(ev, (e) => { e.preventDefault(); logoDz.classList.remove('is-drag'); }));
+    logoDz.addEventListener('drop', (e) => { const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; if (f) loadLogo(f); });
+
+    dlBtn.addEventListener('click', download);
+
+    /* Startup: draw a QR right away */
+    update();
+  })();
+  </script>
+  <!-- ============================================================
+       BUYMEACOFFEE — official floating widget, placed before the closing body tag.
+       The button colour matches the shared.css orange neon: data-color #FF5A1F.
+       data-id = the BMC username: buymeacoffee.com/smartcreatorteam
+       ============================================================ -->
+  <script
+    data-name="BMC-Widget"
+    data-cfasync="false"
+    src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js"
+    data-id="smartcreatorteam"
+    data-description="Support SmartCreator Tools!"
+    data-message="If this tool helped, treat me to a coffee ☕"
+    data-color="#FF5A1F"
+    data-position="Right"
+    data-x_margin="18"
+    data-y_margin="18">
+  </script>
+
+</body>
+</html>

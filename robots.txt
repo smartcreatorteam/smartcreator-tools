@@ -1,0 +1,5 @@
+# SmartCreator Tools — all crawlers welcome
+User-agent: *
+Allow: /
+
+Sitemap: https://smartcreator.tools/sitemap.xml

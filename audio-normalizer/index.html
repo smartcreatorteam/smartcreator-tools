@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Free Audio Loudness Normalizer (LUFS) | SmartCreator Tools</title>
+  <meta name="description" content="Normalize audio loudness to platform standards (LUFS/RMS) with the browser Web Audio engine — no ffmpeg, lightning fast. Even, consistent volume. No upload, runs locally." />
+
+  <link rel="stylesheet" href="../shared.css" />
+
+  <meta name="keywords" content="audio normalizer, loudness normalization, lufs normalizer, normalize audio online, audio tools" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://smartcreator.tools/audio-normalizer/" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#0a0a0b" />
+  <meta name="color-scheme" content="dark" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <meta property="og:site_name" content="SmartCreator Tools" />
+  <meta property="og:title" content="SoundByte Audio Normalizer" />
+  <meta property="og:description" content="Normalize audio loudness to platform standards (LUFS/RMS) with the browser Web Audio engine — no ffmpeg, lightning fast. Even, consistent volume. No upload, runs locally." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://smartcreator.tools/audio-normalizer/" />
+  <meta property="og:image" content="https://smartcreator.tools/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="SoundByte Audio Normalizer" />
+  <meta name="twitter:description" content="Normalize audio loudness to platform standards (LUFS/RMS) with the browser Web Audio engine — no ffmpeg, lightning fast. Even, consistent volume. No upload, runs locally." />
+  <meta name="twitter:image" content="https://smartcreator.tools/og-image.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "SoundByte Audio Normalizer",
+        "url": "https://smartcreator.tools/audio-normalizer/",
+        "applicationCategory": "MultimediaApplication",
+        "operatingSystem": "Any (modern web browser)",
+        "browserRequirements": "Requires JavaScript and a modern browser",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "isAccessibleForFree": true,
+        "description": "Normalize audio loudness to platform standards (LUFS/RMS) with the browser Web Audio engine — no ffmpeg, lightning fast. Even, consistent volume. No upload, runs locally.",
+        "publisher": { "@type": "Organization", "name": "SmartCreator Tools", "url": "https://smartcreator.tools/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "SmartCreator Tools", "item": "https://smartcreator.tools/" },
+          { "@type": "ListItem", "position": 2, "name": "SoundByte Audio Normalizer", "item": "https://smartcreator.tools/audio-normalizer/" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    .seg{ display:flex; gap:8px; flex-wrap:wrap; }
+    .seg .btn{ flex:1 1 auto; }
+    .seg .btn.is-active{ background:var(--flame); color:var(--flame-deep); border-color:var(--flame); font-weight:700; }
+
+    .wave-wrap{ width:100%; }
+    .wave{ width:100%; height:120px; display:block; border:1px solid var(--line); border-radius:var(--r); background:var(--panel); }
+
+    .meters{ display:grid; gap:14px; width:100%; }
+    .meter-row{ font-family:var(--font-mono); font-size:.8rem; }
+    .meter-head{ display:flex; justify-content:space-between; margin-bottom:6px; color:var(--ink-dim); }
+    .meter-head b{ color:var(--ink); }
+    .meter-track{ position:relative; height:8px; border-radius:99px; background:var(--line); overflow:hidden; }
+    .meter-fill{ height:100%; width:0%; border-radius:99px; transition:width .3s var(--ease); }
+    .meter-fill.before{ background:var(--ink-faint); }
+    .meter-fill.after{ background:var(--flame); box-shadow:0 0 12px var(--flame-glow); }
+
+    .out-wrap{ display:flex; flex-direction:column; align-items:stretch; gap:18px; width:100%; }
+    audio{ width:100%; }
+    .is-hidden{ display:none !important; }
+  
+    /* BuyMeACoffee footer button — sits on .btn with a custom yellow accent */
+    .btn-bmc{ border-color:#FFDD00; background:rgba(255,221,0,0.05); color:#FFDD00; }
+    .btn-bmc:hover{ border-color:#FFDD00; background:rgba(255,221,0,0.12); box-shadow:0 0 22px rgba(255,221,0,0.25); }
+  </style>
+</head>
+<body>
+
+  <header class="rail">
+    <a class="rail__brand" href="../"><span class="mk" aria-hidden="true"></span> ← SmartCreator·Tools</a>
+    <span class="rail__status"><span class="dot"><span class="led is-on" aria-hidden="true"></span> LOCAL</span></span>
+  </header>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <main id="main" class="section wrap">
+    <p class="label"><span class="idx">[05]</span> · AUDIO</p>
+    <h1 class="h2" style="margin:10px 0 10px;">SoundByte</h1>
+    <p class="lead" style="margin-bottom:26px;">
+      Consistent loudness to platform standards — without ffmpeg, using the browser Web Audio engine.
+      It measures the loudness, brings it up to the target level, and compresses gently for a balanced sound.
+    </p>
+
+          <p class="assure" aria-label="Privacy guarantees">
+        <span><b>✓</b> No uploads</span>
+        <span><b>✓</b> No account</span>
+        <span><b>✓</b> Runs locally</span>
+        <span><b>✓</b> Private by design</span>
+      </p>
+
+      <div class="tool-grid tool-grid--split">
+
+      <!-- LEFT: input + target -->
+      <div class="panel stack">
+        <div class="field">
+          <span class="field__label">Audio file</span>
+          <label class="dropzone" id="audioDz">
+            <input type="file" id="audioFile" accept="audio/*" />
+            <div class="dropzone__hint" id="audioHint">
+              <b>Drop your audio here</b>, or click<br />
+              <span class="faint">MP3 / WAV / M4A / OGG</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="field">
+          <span class="field__label">Target platform</span>
+          <div class="seg" id="platformSeg">
+            <button class="btn is-active" type="button" data-p="tiktok">TikTok / Reels</button>
+            <button class="btn" type="button" data-p="youtube">YouTube</button>
+            <button class="btn" type="button" data-p="instagram">Instagram</button>
+            <button class="btn" type="button" data-p="podcast">Podcast</button>
+          </div>
+          <div class="faint mono" id="targetNote" style="font-size:.72rem; margin-top:10px;">Target: −14 LUFS · peak ceiling −1 dB</div>
+        </div>
+
+        <button class="btn btn-flame" id="run" type="button" disabled>Normalize</button>
+        <div class="faint mono" id="status" style="font-size:.74rem; min-height:1.1em;" aria-live="polite"></div>
+      </div>
+
+      <!-- RIGHT: waveform + meters + player -->
+      <div class="preview">
+        <div class="out-wrap">
+          <div class="wave-wrap">
+            <canvas id="wave" class="wave" width="600" height="120"></canvas>
+          </div>
+
+          <div class="meters">
+            <div class="meter-row">
+              <div class="meter-head"><span>Original loudness</span><b id="beforeVal">—</b></div>
+              <div class="meter-track"><div class="meter-fill before" id="beforeBar"></div></div>
+            </div>
+            <div class="meter-row">
+              <div class="meter-head"><span>Normalized</span><b id="afterVal">—</b></div>
+              <div class="meter-track"><div class="meter-fill after" id="afterBar"></div></div>
+            </div>
+          </div>
+
+          <div id="playerWrap" class="is-hidden" style="width:100%;">
+            <audio id="player" controls></audio>
+          </div>
+
+          <div class="btn-row" style="justify-content:center;">
+            <button class="btn is-hidden" id="dl" type="button">Download WAV</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap" style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+      <span>SoundByte — the processing happens in your browser, nothing is uploaded.</span>
+      <a class="btn btn-bmc" href="https://buymeacoffee.com/smartcreatorteam"
+         target="_blank" rel="noopener" aria-label="Support the project with a coffee on BuyMeACoffee">
+        ☕ Buy me a coffee
+      </a>
+
+            <nav class="foot__nav" aria-label="Legal links">
+        <a class="foot__link" href="../privacy.html">Privacy</a><span class="foot__sep">·</span>
+        <a class="foot__link" href="../terms.html">Terms</a>
+      </nav>
+      <span class="faint">© 2026 · smartcreator.tools</span>
+    </div>
+  </footer>
+
+  <script>
+  (() => {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const clamp = (v,lo,hi) => Math.max(lo, Math.min(hi, v));
+
+    /* ============================================================
+       TARGET VALUES per platform.
+       Here "lufs" means an RMS-based dBFS target (an approximation of true
+       BS.1770 LUFS) — most platforms mix to ~−14 LUFS. The compressor
+       handles the balanced sound + keeping peaks in check.
+       ============================================================ */
+    const TARGETS = {
+      tiktok:    { lufs:-14, ceil:-1.0, label:'−14 LUFS · peak ceiling −1 dB',  comp:{threshold:-16,knee:6,ratio:3,  attack:0.003,release:0.25} },
+      youtube:   { lufs:-14, ceil:-1.0, label:'−14 LUFS · peak ceiling −1 dB',  comp:{threshold:-18,knee:6,ratio:2.5,attack:0.004,release:0.30} },
+      instagram: { lufs:-14, ceil:-1.0, label:'−14 LUFS · peak ceiling −1 dB',  comp:{threshold:-16,knee:6,ratio:3,  attack:0.003,release:0.25} },
+      podcast:   { lufs:-16, ceil:-1.5, label:'−16 LUFS · peak ceiling −1.5 dB', comp:{threshold:-20,knee:8,ratio:2,  attack:0.010,release:0.30} },
+    };
+
+    const state = { audioBuf:null, fileName:'audio', resultUrl:null, resultBlob:null };
+
+    const audioDz=$('audioDz'), audioFile=$('audioFile'), audioHint=$('audioHint');
+    const platformSeg=$('platformSeg'), targetNote=$('targetNote');
+    const runBtn=$('run'), statusEl=$('status'), wave=$('wave');
+    const beforeVal=$('beforeVal'), beforeBar=$('beforeBar'), afterVal=$('afterVal'), afterBar=$('afterBar');
+    const playerWrap=$('playerWrap'), player=$('player'), dlBtn=$('dl');
+
+    const target = () => TARGETS[[...platformSeg.children].find(b=>b.classList.contains('is-active')).dataset.p];
+
+    /* ============================================================
+       LOADING + DECODING — waveform + measuring original loudness
+       ============================================================ */
+    async function loadAudio(file) {
+      if (!file || !file.type.startsWith('audio/')) { setStatus('That is not an audio file — needs MP3, WAV, M4A or OGG.'); return; }
+      state.fileName = file.name.replace(/\.[^.]+$/, '') || 'audio';
+      setStatus('Decoding…');
+      try {
+        const arr = await file.arrayBuffer();
+        const AC = window.AudioContext || window.webkitAudioContext;
+        const ac = new AC();
+        const buf = await ac.decodeAudioData(arr);
+        ac.close();
+        state.audioBuf = buf;
+
+        const m = measure(buf);
+        drawWaveform(wave, buf, getCss('--ink-faint'));
+        const db = toDb(m.rms);
+        beforeVal.textContent = fmtDb(db) + ' (≈LUFS)';
+        beforeBar.style.width = pctFromDb(db) + '%';
+        afterVal.textContent = '—'; afterBar.style.width = '0%';
+        audioHint.innerHTML = `<b>${escapeHtml(file.name)}</b><br /><span class="faint">${fmtDur(buf.duration)} · peak ${fmtDb(toDb(m.peak))}</span>`;
+        runBtn.disabled = false;
+        playerWrap.classList.add('is-hidden'); dlBtn.classList.add('is-hidden');
+        setStatus('');
+      } catch (e) {
+        console.error(e);
+        setStatus('Could not decode the audio — it may be corrupt or an unsupported format.');
+      }
+    }
+
+    /* ============================================================
+       NORMALIZATION — offline render: source → gain → compressor
+       ============================================================ */
+    async function run() {
+      if (!state.audioBuf) return;
+      const t = target();
+      setBusy(true);
+      try {
+        const buf = state.audioBuf;
+
+        // 1) original loudness -> required gain toward the target
+        const m = measure(buf);
+        const measuredDb = toDb(m.rms);
+        const gainDb = clamp(t.lufs - measuredDb, -18, 30);
+        const gainLin = Math.pow(10, gainDb / 20);
+
+        // 2) offline render a DynamicsCompressorNode-dal
+        const off = new OfflineAudioContext(buf.numberOfChannels, buf.length, buf.sampleRate);
+        const src = off.createBufferSource(); src.buffer = buf;
+        const g = off.createGain(); g.gain.value = gainLin;
+        const comp = off.createDynamicsCompressor();
+        comp.threshold.value = t.comp.threshold;
+        comp.knee.value = t.comp.knee;
+        comp.ratio.value = t.comp.ratio;
+        comp.attack.value = t.comp.attack;
+        comp.release.value = t.comp.release;
+        src.connect(g); g.connect(comp); comp.connect(off.destination);
+        src.start();
+        const rendered = await off.startRendering();
+
+        // 3) peak limit on the output (anti-clip) — never exceed the ceiling
+        const ceilLin = Math.pow(10, t.ceil / 20);
+        const outPeak = measure(rendered).peak;
+        if (outPeak > ceilLin) applyGain(rendered, ceilLin / outPeak);
+
+        // 4) result: WAV + meters + player
+        const after = measure(rendered);
+        afterVal.textContent = fmtDb(toDb(after.rms)) + ' (≈LUFS)';
+        afterBar.style.width = pctFromDb(toDb(after.rms)) + '%';
+        drawWaveform(wave, rendered, getCss('--flame'));
+
+        const wav = encodeWav(rendered);
+        if (state.resultUrl) URL.revokeObjectURL(state.resultUrl);
+        state.resultUrl = URL.createObjectURL(wav);
+        state.resultBlob = wav;
+        player.src = state.resultUrl;
+        playerWrap.classList.remove('is-hidden');
+        dlBtn.classList.remove('is-hidden');
+        setStatus(`Done — ${fmtDb(gainDb)} gain, gentle compression.`);
+      } catch (e) {
+        console.error(e);
+        setStatus('Normalization failed: ' + (e && e.message ? e.message : e));
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    function download() {
+      if (!state.resultBlob) return;
+      const a = document.createElement('a');
+      a.href = state.resultUrl; a.download = `${state.fileName}-normalized.wav`;
+      document.body.appendChild(a); a.click(); a.remove();
+    }
+
+    /* ============================================================
+       MEASUREMENT, WAVEFORM, WAV ENCODING
+       ============================================================ */
+    function measure(buf) {
+      let sumSq = 0, peak = 0, n = 0;
+      for (let c = 0; c < buf.numberOfChannels; c++) {
+        const d = buf.getChannelData(c);
+        for (let i = 0; i < d.length; i++) { const v = d[i]; sumSq += v*v; const a = v<0?-v:v; if (a>peak) peak = a; }
+        n += d.length;
+      }
+      return { rms: Math.sqrt(sumSq / (n || 1)), peak };
+    }
+    function applyGain(buf, g) {
+      for (let c = 0; c < buf.numberOfChannels; c++) {
+        const d = buf.getChannelData(c);
+        for (let i = 0; i < d.length; i++) d[i] *= g;
+      }
+    }
+    function drawWaveform(canvas, buf, color) {
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height, mid = H/2;
+      ctx.clearRect(0,0,W,H);
+      const d = buf.getChannelData(0);
+      const step = Math.max(1, Math.floor(d.length / W));
+      ctx.fillStyle = color;
+      for (let x = 0; x < W; x++) {
+        let min = 1, max = -1;
+        for (let i = 0; i < step; i++) { const v = d[x*step+i] || 0; if (v<min) min=v; if (v>max) max=v; }
+        ctx.fillRect(x, mid + min*mid*0.95, 1, Math.max(1, (max-min)*mid*0.95));
+      }
+    }
+    // 16-bit PCM WAV
+    function encodeWav(buf) {
+      const numCh = buf.numberOfChannels, len = buf.length, sr = buf.sampleRate;
+      const blockAlign = numCh * 2, dataSize = len * blockAlign;
+      const ab = new ArrayBuffer(44 + dataSize), view = new DataView(ab);
+      let p = 0;
+      const wstr = (s) => { for (let i=0;i<s.length;i++) view.setUint8(p++, s.charCodeAt(i)); };
+      const w32 = (v) => { view.setUint32(p, v, true); p += 4; };
+      const w16 = (v) => { view.setUint16(p, v, true); p += 2; };
+      wstr('RIFF'); w32(36 + dataSize); wstr('WAVE');
+      wstr('fmt '); w32(16); w16(1); w16(numCh); w32(sr); w32(sr * blockAlign); w16(blockAlign); w16(16);
+      wstr('data'); w32(dataSize);
+      const ch = [];
+      for (let c = 0; c < numCh; c++) ch.push(buf.getChannelData(c));
+      for (let i = 0; i < len; i++) {
+        for (let c = 0; c < numCh; c++) {
+          let s = Math.max(-1, Math.min(1, ch[c][i]));
+          view.setInt16(p, s < 0 ? s * 0x8000 : s * 0x7FFF, true); p += 2;
+        }
+      }
+      return new Blob([ab], { type: 'audio/wav' });
+    }
+
+    /* ---------- helpers ---------- */
+    const toDb = (lin) => 20 * Math.log10(lin || 1e-6);
+    const fmtDb = (db) => (db > 0 ? '+' : '') + db.toFixed(1) + ' dB';
+    const pctFromDb = (db) => clamp((db + 40) / 40 * 100, 0, 100);   // −40..0 dB scale
+    const fmtDur = (s) => { const t=Math.round(s),m=Math.floor(t/60),x=t%60; return m+':'+String(x).padStart(2,'0'); };
+    function getCss(v){ return getComputedStyle(document.documentElement).getPropertyValue(v).trim() || '#888'; }
+    function setStatus(m){ statusEl.textContent = m; }
+    function setBusy(on){ runBtn.disabled = on || !state.audioBuf; runBtn.textContent = on ? 'Processing…' : 'Normalize'; if(on) setStatus('Processing…'); }
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, (c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+    /* ---------- events ---------- */
+    audioFile.addEventListener('change', (e) => loadAudio(e.target.files[0]));
+    ['dragenter','dragover'].forEach((ev)=>audioDz.addEventListener(ev,(e)=>{e.preventDefault();audioDz.classList.add('is-drag');}));
+    ['dragleave','dragend','drop'].forEach((ev)=>audioDz.addEventListener(ev,(e)=>{e.preventDefault();audioDz.classList.remove('is-drag');}));
+    audioDz.addEventListener('drop',(e)=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) loadAudio(f);});
+
+    [...platformSeg.children].forEach((b) => b.addEventListener('click', () => {
+      [...platformSeg.children].forEach((x) => x.classList.toggle('is-active', x === b));
+      targetNote.textContent = 'Target: ' + target().label;
+    }));
+
+    runBtn.addEventListener('click', run);
+    dlBtn.addEventListener('click', download);
+  })();
+  </script>
+  <!-- ============================================================
+       BUYMEACOFFEE — official floating widget, placed before the closing body tag.
+       The button colour matches the shared.css orange neon: data-color #FF5A1F.
+       data-id = the BMC username: buymeacoffee.com/smartcreatorteam
+       ============================================================ -->
+  <script
+    data-name="BMC-Widget"
+    data-cfasync="false"
+    src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js"
+    data-id="smartcreatorteam"
+    data-description="Support SmartCreator Tools!"
+    data-message="If this tool helped, treat me to a coffee ☕"
+    data-color="#FF5A1F"
+    data-position="Right"
+    data-x_margin="18"
+    data-y_margin="18">
+  </script>
+
+</body>
+</html>

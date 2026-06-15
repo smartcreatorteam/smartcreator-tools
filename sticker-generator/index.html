@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Sticker Outline Maker for Thumbnails (Free) | SmartCreator Tools</title>
+  <meta name="description" content="Add a thick neon or white outline around a cut-out PNG — the sticker look from YouTube thumbnails. Free, native Canvas, runs in your browser. No upload, no account." />
+
+  <link rel="stylesheet" href="../shared.css" />
+
+  <meta name="keywords" content="sticker outline, thumbnail outline, neon border png, sticker maker, youtube thumbnail outline" />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <link rel="canonical" href="https://smartcreator.tools/sticker-generator/" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <meta name="theme-color" content="#0a0a0b" />
+  <meta name="color-scheme" content="dark" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <meta property="og:site_name" content="SmartCreator Tools" />
+  <meta property="og:title" content="StickerCraft" />
+  <meta property="og:description" content="Add a thick neon or white outline around a cut-out PNG — the sticker look from YouTube thumbnails. Free, native Canvas, runs in your browser. No upload, no account." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://smartcreator.tools/sticker-generator/" />
+  <meta property="og:image" content="https://smartcreator.tools/og-image.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="StickerCraft" />
+  <meta name="twitter:description" content="Add a thick neon or white outline around a cut-out PNG — the sticker look from YouTube thumbnails. Free, native Canvas, runs in your browser. No upload, no account." />
+  <meta name="twitter:image" content="https://smartcreator.tools/og-image.png" />
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "StickerCraft",
+        "url": "https://smartcreator.tools/sticker-generator/",
+        "applicationCategory": "DesignApplication",
+        "operatingSystem": "Any (modern web browser)",
+        "browserRequirements": "Requires JavaScript and a modern browser",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+        "isAccessibleForFree": true,
+        "description": "Add a thick neon or white outline around a cut-out PNG — the sticker look from YouTube thumbnails. Free, native Canvas, runs in your browser. No upload, no account.",
+        "publisher": { "@type": "Organization", "name": "SmartCreator Tools", "url": "https://smartcreator.tools/" }
+      },
+      {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+          { "@type": "ListItem", "position": 1, "name": "SmartCreator Tools", "item": "https://smartcreator.tools/" },
+          { "@type": "ListItem", "position": 2, "name": "StickerCraft", "item": "https://smartcreator.tools/sticker-generator/" }
+        ]
+      }
+    ]
+  }
+  </script>
+
+  <style>
+    .seg{ display:flex; gap:8px; flex-wrap:wrap; }
+    .seg .btn{ flex:1 1 auto; }
+    .seg .btn.is-active{ background:var(--flame); color:var(--flame-deep); border-color:var(--flame); font-weight:700; }
+
+    .row{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+    .swatches{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+    .swatch{ width:28px; height:28px; border-radius:8px; border:2px solid var(--line); cursor:pointer; padding:0; transition:.15s var(--ease); }
+    .swatch:hover{ transform:translateY(-1px); }
+    .swatch.is-active{ border-color:var(--flame); box-shadow:0 0 0 2px var(--flame-glow); }
+    input[type="color"]{ width:48px; height:30px; border:1px solid var(--line); border-radius:8px; background:var(--panel); cursor:pointer; padding:2px; }
+
+    .range-head{ display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:.78rem; color:var(--ink-dim); margin-bottom:8px; }
+    .range-head b{ color:var(--flame); }
+
+    .glow-toggle.is-active{ background:var(--flame); color:var(--flame-deep); border-color:var(--flame); font-weight:700; }
+
+    #stage{ max-width:100%; height:auto; display:block; margin:0 auto; }
+    .warn{ font-family:var(--font-mono); font-size:.74rem; line-height:1.5; color:#ffb38a; border:1px solid rgba(255,90,31,.35); background:var(--flame-deep); border-radius:var(--r); padding:10px 12px; }
+    .is-hidden{ display:none !important; }
+  
+    /* BuyMeACoffee footer button — sits on .btn with a custom yellow accent */
+    .btn-bmc{ border-color:#FFDD00; background:rgba(255,221,0,0.05); color:#FFDD00; }
+    .btn-bmc:hover{ border-color:#FFDD00; background:rgba(255,221,0,0.12); box-shadow:0 0 22px rgba(255,221,0,0.25); }
+  </style>
+</head>
+<body>
+
+  <header class="rail">
+    <a class="rail__brand" href="../"><span class="mk" aria-hidden="true"></span> ← SmartCreator·Tools</a>
+    <span class="rail__status"><span class="dot"><span class="led is-on" aria-hidden="true"></span> LOCAL</span></span>
+  </header>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+  <main id="main" class="section wrap">
+    <p class="label"><span class="idx">[06]</span> · IMAGE</p>
+    <h1 class="h2" style="margin:10px 0 10px;">StickerCraft</h1>
+    <p class="lead" style="margin-bottom:26px;">
+      A thick, hard outline on cut-out (transparent) PNGs — just like on thumbnails.
+      Upload a background-free subject, set the thickness and colour, download it as a sticker.
+    </p>
+
+          <p class="assure" aria-label="Privacy guarantees">
+        <span><b>✓</b> No uploads</span>
+        <span><b>✓</b> No account</span>
+        <span><b>✓</b> Runs locally</span>
+        <span><b>✓</b> Private by design</span>
+      </p>
+
+      <div class="tool-grid tool-grid--split">
+
+      <!-- LEFT: input + settings -->
+      <div class="panel stack">
+        <div class="field">
+          <span class="field__label">Cut-out PNG</span>
+          <label class="dropzone" id="dz">
+            <input type="file" id="file" accept="image/png,image/webp,image/*" />
+            <div class="dropzone__hint" id="dzHint">
+              <b>Drop your cut-out image here</b>, or click<br />
+              <span class="faint">transparent-background PNG (or WEBP)</span>
+            </div>
+          </label>
+        </div>
+
+        <div class="warn is-hidden" id="alphaWarn">
+          This image has no transparent background — the outline will follow the <b>rectangular edge</b> of the image.
+          For a subject outline, upload a cut-out (transparent) PNG.
+        </div>
+
+        <div class="field">
+          <div class="range-head"><span>Outline thickness</span><b id="thickVal">12 px</b></div>
+          <input type="range" id="thick" min="0" max="40" step="1" value="12" />
+        </div>
+
+        <div class="field">
+          <span class="field__label">Outline colour</span>
+          <div class="row">
+            <input type="color" id="color" value="#ffffff" />
+            <div class="swatches" id="swatches">
+              <button class="swatch is-active" type="button" data-c="#ffffff" style="background:#ffffff" title="White"></button>
+              <button class="swatch" type="button" data-c="#0a0a0b" style="background:#0a0a0b" title="Fekete"></button>
+              <button class="swatch" type="button" data-c="#FF5A1F" style="background:#FF5A1F" title="Neon narancs"></button>
+              <button class="swatch" type="button" data-c="#39FF14" style="background:#39FF14" title="Neon green"></button>
+              <button class="swatch" type="button" data-c="#FF2D95" style="background:#FF2D95" title="Neon pink"></button>
+              <button class="swatch" type="button" data-c="#00E5FF" style="background:#00E5FF" title="Cyan"></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <span class="field__label">Extra</span>
+          <button class="btn glow-toggle" id="glow" type="button" aria-pressed="false">Neon glow: OFF</button>
+        </div>
+
+        <div class="field">
+          <span class="field__label">Download format</span>
+          <div class="seg" id="fmtSeg">
+            <button class="btn is-active" type="button" data-f="png">PNG · transparent</button>
+            <button class="btn" type="button" data-f="jpg">JPEG · white background</button>
+          </div>
+        </div>
+
+        <button class="btn btn-flame" id="dl" type="button" disabled>Download sticker</button>
+      </div>
+
+      <!-- RIGHT: live preview (checkerboard shows transparency) -->
+      <div class="preview">
+        <canvas id="stage" width="480" height="480"></canvas>
+      </div>
+
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap" style="display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap;">
+      <span>StickerCraft — the processing happens in your browser, nothing is uploaded.</span>
+      <a class="btn btn-bmc" href="https://buymeacoffee.com/smartcreatorteam"
+         target="_blank" rel="noopener" aria-label="Support the project with a coffee on BuyMeACoffee">
+        ☕ Buy me a coffee
+      </a>
+
+            <nav class="foot__nav" aria-label="Legal links">
+        <a class="foot__link" href="../privacy.html">Privacy</a><span class="foot__sep">·</span>
+        <a class="foot__link" href="../terms.html">Terms</a>
+      </nav>
+      <span class="faint">© 2026 · smartcreator.tools</span>
+    </div>
+  </footer>
+
+  <script>
+  (() => {
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const clamp = (v,lo,hi) => Math.max(lo, Math.min(hi, v));
+
+    const state = { img:null, hasAlpha:true, glow:false };
+
+    const dz=$('dz'), file=$('file'), dzHint=$('dzHint'), alphaWarn=$('alphaWarn');
+    const thick=$('thick'), thickVal=$('thickVal'), color=$('color'), swatches=$('swatches');
+    const glow=$('glow'), fmtSeg=$('fmtSeg'), dlBtn=$('dl'), stage=$('stage');
+
+    /* ============================================================
+       LOADING — downscale to ≤1280px (plenty for thumbnails,
+       and rendering stays fast), transparency check
+       ============================================================ */
+    function loadImage(f) {
+      if (!f || !f.type.startsWith('image/')) { return; }
+      const url = URL.createObjectURL(f);
+      const im = new Image();
+      im.onload = () => {
+        URL.revokeObjectURL(url);
+        const MAX = 1280;
+        const scale = Math.min(1, MAX / Math.max(im.naturalWidth, im.naturalHeight));
+        const work = document.createElement('canvas');
+        work.width  = Math.max(1, Math.round(im.naturalWidth  * scale));
+        work.height = Math.max(1, Math.round(im.naturalHeight * scale));
+        work.getContext('2d').drawImage(im, 0, 0, work.width, work.height);
+        state.img = work;
+        state.hasAlpha = checkAlpha(work);
+
+        dzHint.innerHTML = `<b>${escapeHtml(f.name)}</b><br /><span class="faint">${im.naturalWidth}×${im.naturalHeight}px${scale<1 ? ' · work size '+work.width+'×'+work.height : ''}</span>`;
+        alphaWarn.classList.toggle('is-hidden', state.hasAlpha);
+        dlBtn.disabled = false;
+        render();
+      };
+      im.onerror = () => { URL.revokeObjectURL(url); };
+      im.src = url;
+    }
+
+    // Any transparent pixel? (sparse sampling for speed)
+    function checkAlpha(canvas) {
+      const d = canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+      for (let i = 3; i < d.length; i += 4*97) { if (d[i] < 250) return true; }
+      return false;
+    }
+
+    /* ============================================================
+       RENDER — silhouette in the outline colour, then HARD dilation:
+       we stamp the whole silhouette around N angles at radius T
+       (the union of stamps = the shape inflated by T) -> a solid, sharp outline.
+       Finally the original image goes on top.
+       ============================================================ */
+    function makeSilhouette(img, col) {
+      const c = document.createElement('canvas');
+      c.width = img.width; c.height = img.height;
+      const x = c.getContext('2d');
+      x.drawImage(img, 0, 0);
+      x.globalCompositeOperation = 'source-in';   // stays only where the image is not transparent
+      x.fillStyle = col;
+      x.fillRect(0, 0, c.width, c.height);
+      return c;
+    }
+
+    function render() {
+      if (!state.img) return;
+      const T = +thick.value;
+      const img = state.img, iw = img.width, ih = img.height;
+      const pad = T + 6;                            // room for the outline (so it is not clipped)
+      const W = iw + pad*2, H = ih + pad*2;
+      stage.width = W; stage.height = H;
+      const ctx = stage.getContext('2d');
+      ctx.clearRect(0, 0, W, H);
+
+      if (T > 0) {
+        const sil = makeSilhouette(img, color.value);
+
+        // optional neon glow (soft) behind the outline
+        if (state.glow) {
+          ctx.save();
+          ctx.shadowColor = color.value;
+          ctx.shadowBlur = T * 1.8;
+          ctx.drawImage(sil, pad, pad);
+          ctx.drawImage(sil, pad, pad);            // twice for a stronger glow
+          ctx.restore();
+        }
+
+        // hard dilation: the thicker, the more angles (smooth, solid edge)
+        const N = clamp(Math.round(T * 4), 32, 96);
+        for (let i = 0; i < N; i++) {
+          const a = (i / N) * Math.PI * 2;
+          ctx.drawImage(sil, pad + Math.cos(a)*T, pad + Math.sin(a)*T);
+        }
+      }
+
+      ctx.drawImage(img, pad, pad);                // original subject on top
+    }
+
+    // rAF-throttle: while dragging the slider we render at most once per frame
+    let raf = 0;
+    function scheduleRender(){ if (raf) return; raf = requestAnimationFrame(() => { raf = 0; render(); }); }
+
+    /* ============================================================
+       DOWNLOAD — for JPEG, white background FIRST (otherwise the transparent
+       area would be black); PNG stays transparent.
+       ============================================================ */
+    function download() {
+      if (!state.img) return;
+      const fmt = activeFmt();
+      let out = stage;
+      if (fmt === 'jpg') {
+        const c = document.createElement('canvas');
+        c.width = stage.width; c.height = stage.height;
+        const x = c.getContext('2d');
+        x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height);
+        x.drawImage(stage, 0, 0);
+        out = c;
+      }
+      const type = fmt === 'jpg' ? 'image/jpeg' : 'image/png';
+      out.toBlob((blob) => {
+        if (!blob) return;
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `matrica.${fmt === 'jpg' ? 'jpg' : 'png'}`;
+        document.body.appendChild(a); a.click();
+        setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+      }, type, 0.92);
+    }
+
+    /* ---------- helpers ---------- */
+    const activeFmt = () => [...fmtSeg.children].find(b => b.classList.contains('is-active')).dataset.f;
+    function escapeHtml(s){ return String(s).replace(/[&<>"']/g, (c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function syncSwatch(){
+      const v = color.value.toLowerCase();
+      [...swatches.children].forEach(b => b.classList.toggle('is-active', b.dataset.c.toLowerCase() === v));
+    }
+
+    /* ---------- events ---------- */
+    file.addEventListener('change', (e) => loadImage(e.target.files[0]));
+    ['dragenter','dragover'].forEach((ev)=>dz.addEventListener(ev,(e)=>{e.preventDefault();dz.classList.add('is-drag');}));
+    ['dragleave','dragend','drop'].forEach((ev)=>dz.addEventListener(ev,(e)=>{e.preventDefault();dz.classList.remove('is-drag');}));
+    dz.addEventListener('drop',(e)=>{const f=e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0]; if(f) loadImage(f);});
+
+    thick.addEventListener('input', () => { thickVal.textContent = thick.value + ' px'; scheduleRender(); });
+
+    color.addEventListener('input', () => { syncSwatch(); scheduleRender(); });
+    [...swatches.children].forEach((b) => b.addEventListener('click', () => {
+      color.value = b.dataset.c; syncSwatch(); scheduleRender();
+    }));
+
+    glow.addEventListener('click', () => {
+      state.glow = !state.glow;
+      glow.classList.toggle('is-active', state.glow);
+      glow.setAttribute('aria-pressed', state.glow ? 'true' : 'false');
+      glow.textContent = 'Neon glow: ' + (state.glow ? 'ON' : 'OFF');
+      scheduleRender();
+    });
+
+    [...fmtSeg.children].forEach((b) => b.addEventListener('click', () => {
+      [...fmtSeg.children].forEach((x) => x.classList.toggle('is-active', x === b));
+    }));
+
+    dlBtn.addEventListener('click', download);
+
+    // paste support (image pasted from the clipboard)
+    window.addEventListener('paste', (e) => {
+      const items = e.clipboardData && e.clipboardData.items;
+      if (!items) return;
+      for (const it of items) if (it.type.startsWith('image/')) { loadImage(it.getAsFile()); break; }
+    });
+  })();
+  </script>
+  <!-- ============================================================
+       BUYMEACOFFEE — official floating widget, placed before the closing body tag.
+       The button colour matches the shared.css orange neon: data-color #FF5A1F.
+       data-id = the BMC username: buymeacoffee.com/smartcreatorteam
+       ============================================================ -->
+  <script
+    data-name="BMC-Widget"
+    data-cfasync="false"
+    src="https://cdnjs.buymeacoffee.com/1.0.0/widget.prod.min.js"
+    data-id="smartcreatorteam"
+    data-description="Support SmartCreator Tools!"
+    data-message="If this tool helped, treat me to a coffee ☕"
+    data-color="#FF5A1F"
+    data-position="Right"
+    data-x_margin="18"
+    data-y_margin="18">
+  </script>
+
+</body>
+</html>
